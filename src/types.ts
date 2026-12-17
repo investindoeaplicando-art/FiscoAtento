@@ -8,6 +8,8 @@ export interface ServiceEntry {
 
 // Ano de referência do termômetro fiscal apresentado nesta versão do aplicativo.
 export const ANNUAL_FISCAL_YEAR = 2027;
+// Em 2027, o limite MEI é R$ 110 mil; a referência do nanoempreendedor é 50%.
+// A lei exige receita INFERIOR a esse valor, não igual ou inferior.
 export const ANNUAL_LIMIT = 55000;
 export const MONTHLY_FREE_QUOTA = 15;
 

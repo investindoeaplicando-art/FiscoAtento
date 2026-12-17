@@ -82,8 +82,9 @@ export function DashboardScreen({
   const freeMargin = Math.max(0, ANNUAL_LIMIT - totalAnnual);
   const exceededAmount = Math.max(0, totalAnnual - ANNUAL_LIMIT);
 
-  const isExceeded = rawPercent > 100;
-  const isWarning = rawPercent > 80 && rawPercent <= 100;
+  // O enquadramento legal exige receita inferior a 50% do limite do MEI.
+  const isExceeded = totalAnnual >= ANNUAL_LIMIT;
+  const isWarning = rawPercent > 80 && !isExceeded;
 
   const progressBarClass = isExceeded
     ? 'bg-red-600'
@@ -178,7 +179,7 @@ export function DashboardScreen({
             className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-4 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
             <p className="text-[13px] font-medium text-[#4B5563]">
-              Faturamento acumulado em 2027
+              Receita considerada para o limite (2027)
             </p>
 
             <p className="font-display font-extrabold text-[30px] leading-tight text-[#111827] tabular-nums tracking-tight mt-1">
@@ -186,7 +187,7 @@ export function DashboardScreen({
             </p>
 
             <p className="text-[12px] text-[#6B7280] tabular-nums mt-0.5">
-              Limite anual: R$ 55.000
+              Referência: menos de R$ 55.000
             </p>
 
             {/* Barra de progresso visual com cifrão no ponto de avanço e leão no canto direito */}
@@ -194,7 +195,7 @@ export function DashboardScreen({
               <div
                 className="relative w-full h-3 bg-[#F3F4F6] rounded-full"
                 role="progressbar"
-                aria-valuenow={Math.round(rawPercent)}
+                aria-valuenow={Math.round(barPercent)}
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
@@ -248,9 +249,13 @@ export function DashboardScreen({
 
             {isExceeded && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5 tabular-nums">
-                Teto de isenção ultrapassado em {formatBRL(exceededAmount)}.
+                Referência atingida. A regra exige receita inferior a R$ 55.000.
               </p>
             )}
+
+            <p className="text-[10px] leading-relaxed text-[#6B7280] mt-2">
+              Indicador informativo: o enquadramento também depende de outros requisitos legais. Para transporte privado de passageiros e entrega de bens, a lei considera 25% do valor bruto recebido.
+            </p>
           </section>
 
           {/* 2. Seletor de Atividade Profissional */}

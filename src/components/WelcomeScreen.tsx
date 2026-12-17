@@ -27,7 +27,7 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         </h1>
 
         <p className="text-[15px] leading-[1.55] text-[#4B5563] max-w-[300px]">
-          Controle seu limite de R$ 55.000/ano para 2027 e não perca sua isenção sem perceber.
+          Acompanhe sua receita considerada em 2027 e fique atento à referência legal de R$ 55.000/ano.
         </p>
       </div>
 

@@ -1,6 +1,6 @@
 {
   "name": "Fisco Atento",
-  "description": "Controle de ganhos anuais para Nanoempreendedores manterem a isenção de até R$ 55.000/ano na Reforma Tributária 2027.",
+  "description": "Acompanhe a receita considerada para o enquadramento como nanoempreendedor em 2027, com indicadores informativos baseados na legislação vigente.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
