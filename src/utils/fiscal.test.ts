@@ -4,6 +4,7 @@ import {
   calculateAnnualRecordedRevenue,
   getRecordedRevenue,
   getNanoEntrepreneurAnnualLimit,
+  getFiscalAlertStage,
 } from './fiscal';
 import { ServiceEntry } from '../types';
 
@@ -51,3 +52,27 @@ describe('limites legais cadastrados', () => {
   });
 });
 
+
+describe('faixas dos alertas preventivos', () => {
+  const limit = 40500;
+
+  it('não exibe alerta abaixo de 50%', () => {
+    assert.equal(getFiscalAlertStage(limit * 0.499, limit), 'none');
+  });
+  it('inicia atenção preventiva exatamente em 50%', () => {
+    assert.equal(getFiscalAlertStage(limit * 0.5, limit), 'warning');
+  });
+  it('muda para alerta intermediário exatamente em 70%', () => {
+    assert.equal(getFiscalAlertStage(limit * 0.7, limit), 'critical');
+  });
+  it('muda para alerta importante exatamente em 85%', () => {
+    assert.equal(getFiscalAlertStage(limit * 0.85, limit), 'high');
+  });
+  it('considera referência atingida exatamente em 100%', () => {
+    assert.equal(getFiscalAlertStage(limit, limit), 'exceeded');
+  });
+  it('não inventa alertas quando não há limite anual cadastrado', () => {
+    assert.equal(getFiscalAlertStage(50000, null), 'none');
+    assert.equal(getFiscalAlertStage(50000, 0), 'none');
+  });
+});
