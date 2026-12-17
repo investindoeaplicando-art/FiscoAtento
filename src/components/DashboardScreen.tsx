@@ -318,6 +318,9 @@ export function DashboardScreen({
               <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
             </span>
           </button>
+          <p className="w-full px-2 -mt-2 text-center text-[10px] leading-relaxed text-[#6B7280]">
+            A atividade escolhida ainda precisa ser conferida no catálogo oficial e nos requisitos legais. O nome da profissão, sozinho, não confirma o enquadramento.
+          </p>
 
           {/* 3. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
           <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
