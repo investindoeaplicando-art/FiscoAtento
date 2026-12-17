@@ -2,11 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { DashboardScreen } from './components/DashboardScreen';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
-import { ProModal } from './components/ProModal';
 import { ProfessionModal } from './components/ProfessionModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
-import { ANNUAL_FISCAL_YEAR, MONTHLY_FREE_QUOTA, STORAGE_KEYS, ServiceEntry } from './types';
-import { isSameCalendarMonth } from './utils/format';
+import { ANNUAL_FISCAL_YEAR, STORAGE_KEYS, ServiceEntry } from './types';
 import { calculateAnnualRecordedRevenue, getNanoEntrepreneurAnnualLimit } from './utils/fiscal';
 
 function readStorageJSON<T>(key: string, fallback: T): T {
@@ -45,16 +43,8 @@ export default function App() {
     return saved === 'Artesão' ? '' : saved;
   });
 
-  const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
-    () => readStorageString(STORAGE_KEYS.PRO_WAITLIST, 'false') === 'true'
-  );
-
   const [isProfessionModalOpen, setIsProfessionModalOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [proModalState, setProModalState] = useState<{
-    open: boolean;
-    reason: 'quota' | 'upgrade';
-  }>({ open: false, reason: 'upgrade' });
   const [entryToDelete, setEntryToDelete] = useState<ServiceEntry | null>(null);
 
   useEffect(() => {
@@ -96,11 +86,6 @@ export default function App() {
     []
   );
 
-  const monthlyUsedCount = useMemo(() => {
-    const now = new Date();
-    return entries.filter((item) => isSameCalendarMonth(item.createdAt, now)).length;
-  }, [entries]);
-
   function handleStartOnboarding() {
     try {
       window.localStorage.setItem(STORAGE_KEYS.ONBOARDED, 'true');
@@ -111,11 +96,6 @@ export default function App() {
   }
 
   function handleRegisterEntry(amount: number, description: string): boolean {
-    if (monthlyUsedCount >= MONTHLY_FREE_QUOTA) {
-      setProModalState({ open: true, reason: 'quota' });
-      return false;
-    }
-
     const id =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? crypto.randomUUID()
@@ -139,15 +119,6 @@ export default function App() {
     setEntryToDelete(null);
   }
 
-  function handleJoinWaitlist() {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.PRO_WAITLIST, 'true');
-    } catch {
-      // Ignora erro caso armazenamento esteja indisponível
-    }
-    setWaitlistJoined(true);
-  }
-
   return (
     <div className="min-h-[100dvh] w-full bg-[#ECEFF3] flex items-center justify-center sm:p-4">
       {/* Moldura mobile-first em proporção 9:16 */}
@@ -163,8 +134,6 @@ export default function App() {
             totalAnnual={totalAnnual}
             fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
-            isQuotaReached={monthlyUsedCount >= MONTHLY_FREE_QUOTA}
-            onOpenQuotaModal={() => setProModalState({ open: true, reason: 'quota' })}
             onOpenHistory={() => setIsHistoryOpen(true)}
             onRegisterEntry={handleRegisterEntry}
           />
@@ -180,21 +149,10 @@ export default function App() {
         <HistoryDrawer
           isOpen={isHistoryOpen}
           entries={sortedEntries}
-          monthlyUsedCount={monthlyUsedCount}
           profession={profession}
           onOpenProfessions={() => setIsProfessionModalOpen(true)}
           onClose={() => setIsHistoryOpen(false)}
-          onOpenPro={() => setProModalState({ open: true, reason: 'upgrade' })}
           onRequestDelete={(entry) => setEntryToDelete(entry)}
-        />
-
-        <ProModal
-          isOpen={proModalState.open}
-          reason={proModalState.reason}
-          fiscalYear={ANNUAL_FISCAL_YEAR}
-          waitlistJoined={waitlistJoined}
-          onJoinWaitlist={handleJoinWaitlist}
-          onClose={() => setProModalState((prev) => ({ ...prev, open: false }))}
         />
 
         <DeleteConfirmModal
