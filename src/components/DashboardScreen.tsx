@@ -181,7 +181,7 @@ export function DashboardScreen({
             aria-label={`Termômetro Fiscal ${fiscalYear}`}
             className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-3 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
-            <p className="text-[13px] font-medium text-[#4B5563]">
+            <p className="text-[14px] font-bold text-[#111827]">
               Recebimentos registrados em {fiscalYear}
             </p>
 
