@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import { filterProfessions } from '../data/professions';
+import { getProfessionReview, getProfessionReviewLabel } from '../data/professionCatalog';
 
 interface ProfessionModalProps {
   isOpen: boolean;
@@ -92,7 +93,7 @@ export function ProfessionModal({
         </div>
 
         <p className="px-5 pb-2 text-[11px] leading-relaxed text-[#6B7280] bg-[#F8F9FA]">
-          A busca atual é uma lista inicial. A ausência de uma profissão não significa que ela seja proibida, e a presença não confirma, sozinha, o enquadramento.
+          O Fisco Atento confere as ocupações no Anexo XI. Quando o nome popular abranger mais de um serviço, faremos uma pergunta para identificar a atividade correta.
         </p>
 
         {/* Lista alfabética */}
@@ -103,7 +104,7 @@ export function ProfessionModal({
                 Não encontramos uma correspondência cadastrada para "{query}".
               </p>
               <p className="text-[12px] text-[#6B7280] mt-1">
-                Não escolha uma profissão parecida. A atividade precisa ser conferida na lista oficial antes de avaliar seu enquadramento.
+                Você pode informar essa atividade. O Fisco Atento vai mantê-la como não verificada até conseguir relacioná-la com segurança a uma ocupação oficial.
               </p>
               {query.trim().length >= 2 && (
                 <button
@@ -114,7 +115,7 @@ export function ProfessionModal({
                   }}
                   className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[13px] font-semibold text-[#111827]"
                 >
-                  Usar esta descrição provisoriamente
+                  Informar esta atividade
                 </button>
               )}
               <a
@@ -143,7 +144,7 @@ export function ProfessionModal({
                       : 'text-[#111827] hover:bg-[#F8F9FA]'
                   }`}
                 >
-                  <span className="text-[15px]">{item}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-[15px]">{item}</span><span className={`block text-[10px] mt-0.5 ${getProfessionReview(item).status === "listed" ? "text-emerald-700" : getProfessionReview(item).status === "needs_detail" ? "text-amber-700" : "text-[#6B7280]"}`}>{getProfessionReviewLabel(getProfessionReview(item).status)}</span></span>
                   {isSelected && <Check className="w-4 h-4 text-[#B8860B] shrink-0" />}
                 </button>
               );
