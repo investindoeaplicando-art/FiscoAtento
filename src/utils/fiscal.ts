@@ -4,6 +4,12 @@ const TRANSPORT_ACTIVITIES = new Set(['motorista de aplicativo', 'motoboy/entreg
 
 // Limites MEI por ano-calendário: 2026 (LC 123/2006), 2027 e 2028 (LC 238/2026).
 // Para nanoempreendedor, a referência legal é inferior a 50% do limite MEI.
+const MEI_STARTUP_MONTHLY_LIMITS: Record<number, number> = {
+  2026: 6750,
+  2027: 9166.67,
+  2028: 11666.67,
+};
+
 const MEI_ANNUAL_LIMITS: Record<number, number> = {
   2026: 81000,
   2027: 110000,
@@ -48,5 +54,7 @@ export function calculateNanoEntrepreneurAnnualThreshold(activityStartDate: stri
       date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
   if (year < fiscalYear) return annualLimit;
   if (year > fiscalYear) return 0;
-  return Math.round((annualLimit / 12) * (13 - month) * 100) / 100;
+  const monthlyMeiLimit = MEI_STARTUP_MONTHLY_LIMITS[fiscalYear];
+  if (monthlyMeiLimit == null) return null;
+  return Math.round(monthlyMeiLimit * 0.5 * (13 - month) * 100) / 100;
 }
