@@ -80,16 +80,18 @@ export function ProModal({
             <span>Interesse salvo neste aparelho</span>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={onJoinWaitlist}
-            className="btn-gold relative overflow-hidden w-full min-h-[50px] px-5 py-3 rounded-2xl font-display font-bold text-[15px] text-[#111827] cursor-pointer"
-          >
-            Salvar meu interesse no Plano Pro
-          </button>
-          <p className="text-[11px] leading-relaxed text-[#6B7280] mt-2">
-            Este registro fica somente neste aparelho. Nenhum contato é enviado.
-          </p>
+          <>
+            <button
+              type="button"
+              onClick={onJoinWaitlist}
+              className="btn-gold relative overflow-hidden w-full min-h-[50px] px-5 py-3 rounded-2xl font-display font-bold text-[15px] text-[#111827] cursor-pointer"
+            >
+              Salvar meu interesse no Plano Pro
+            </button>
+            <p className="text-[11px] leading-relaxed text-[#6B7280] mt-2">
+              Este registro fica somente neste aparelho. Nenhum contato é enviado.
+            </p>
+          </>
         )}
 
         <button
