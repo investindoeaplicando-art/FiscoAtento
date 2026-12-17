@@ -17,5 +17,4 @@ export const STORAGE_KEYS = {
   ENTRIES: 'fisco_atento_entries',
   PROFESSION: 'fisco_atento_profession',
   PRO_WAITLIST: 'fisco_atento_pro_interest',
-  ACTIVITY_START_DATE: 'fisco_atento_activity_start_date',
 } as const;

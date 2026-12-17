@@ -8,8 +8,6 @@ interface DashboardScreenProps {
   totalAnnual: number;
   fiscalYear: number;
   annualLimit: number | null;
-  activityStartDate: string;
-  onActivityStartDateChange: (date: string) => void;
   profession: string;
   onOpenProfessions: () => void;
   onOpenHistory: () => void;
@@ -22,8 +20,6 @@ export function DashboardScreen({
   totalAnnual,
   fiscalYear,
   annualLimit,
-  activityStartDate,
-  onActivityStartDateChange,
   profession,
   onOpenProfessions,
   onOpenHistory,
@@ -90,13 +86,16 @@ export function DashboardScreen({
   const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
   const isExceeded = annualLimit != null && totalAnnual >= annualLimit;
-  const isWarning = annualLimit != null && rawPercent > 80 && !isExceeded;
+  const isWarning = annualLimit != null && rawPercent >= 60 && rawPercent < 80;
+  const isCritical = annualLimit != null && rawPercent >= 80 && !isExceeded;
 
   const progressBarClass = isExceeded
     ? 'bg-red-600'
-    : isWarning
-      ? 'bg-amber-500'
-      : 'bg-gradient-to-r from-[#E6C252] via-[#D4AF37] to-[#B8860B]';
+    : isCritical
+      ? 'bg-red-500'
+      : isWarning
+        ? 'bg-amber-500'
+        : 'bg-gradient-to-r from-[#E6C252] via-[#D4AF37] to-[#B8860B]';
 
   function syncAmountValue(nextValue: number) {
     const safe = Math.max(0, Math.round(nextValue * 100) / 100);
@@ -185,7 +184,7 @@ export function DashboardScreen({
             className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-4 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
             <p className="text-[13px] font-medium text-[#4B5563]">
-              Receita considerada no ano-calendário de {fiscalYear}
+              Recebimentos registrados em {fiscalYear}
             </p>
 
             <p className="font-display font-extrabold text-[30px] leading-tight text-[#111827] tabular-nums tracking-tight mt-1">
@@ -193,7 +192,7 @@ export function DashboardScreen({
             </p>
 
             <p className="text-[12px] text-[#6B7280] tabular-nums mt-0.5">
-              {annualLimit == null ? 'Informe a data de abertura para calcular o limite' : `Referência legal: menos de ${formatBRL(annualLimit)}`}
+              {annualLimit == null ? 'Limite de referência ainda não cadastrado para este ano' : `Referência legal anual: menos de ${formatBRL(annualLimit)}`}
             </p>
 
             {/* Barra de progresso visual com cifrão no ponto de avanço e leão no canto direito */}
@@ -249,14 +248,57 @@ export function DashboardScreen({
 
             {isWarning && (
               <p className="text-[12px] font-semibold text-amber-700 mt-1.5">
-                Atenção: você já ultrapassou 80% do teto anual.
+                Atenção preventiva: você já utilizou 60% da referência anual. Acompanhe seus próximos recebimentos.
               </p>
+            )}
+
+            {isCritical && (
+              <p className="text-[12px] font-semibold text-red-600 mt-1.5">
+                Alerta: você já utilizou 80% da referência. Consulte as orientações da sua atividade antes de continuar.
+              </p>
+            )}
+
+            {(isCritical || isExceeded) && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left">
+                <p className="text-[13px] font-bold text-amber-900">Confira sua situação antes de tomar uma decisão</p>
+                <ul className="mt-1 list-disc pl-4 text-[12px] leading-relaxed text-amber-900">
+                  <li>Se você não optou pelo MEI;</li>
+                  <li>Se sua ocupação consta no Anexo XI da Resolução CGSN nº 140/2018;</li>
+                  <li>Se não possui impedimentos legais aplicáveis;</li>
+                  <li>Se a receita bruta foi calculada com a regra correta para sua atividade.</li>
+                </ul>
+                <a
+                  href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica/cnpj_para_pessoas_fisicas_guia_perguntas_respostas_1.2.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex min-h-[36px] items-center text-[12px] font-bold text-amber-950 underline underline-offset-2"
+                >
+                  Ver guia oficial da Receita Federal
+                </a>
+              </div>
             )}
 
             {isExceeded && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5 tabular-nums">
-                Referência legal atingida ou ultrapassada em {formatBRL(exceededAmount)}.
+                Referência anual atingida ou ultrapassada em {formatBRL(exceededAmount)}. Isso não determina, sozinho, a obrigação de abrir CNPJ; verifique os demais requisitos.
               </p>
+            )}
+
+            {isExceeded && (
+              <div role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-left">
+                <p className="text-[13px] font-bold text-red-800">O que fazer agora?</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-red-800">
+                  Não conclua que precisa abrir uma empresa apenas por este valor. O enquadramento também depende da ocupação e de outros requisitos. Confira a orientação oficial antes de tomar uma decisão.
+                </p>
+                <a
+                  href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex min-h-[36px] items-center text-[12px] font-bold text-red-900 underline underline-offset-2"
+                >
+                  Consultar orientações da Receita Federal
+                </a>
+              </div>
             )}
           </section>
 
@@ -276,23 +318,9 @@ export function DashboardScreen({
               <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
             </span>
           </button>
-
-          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
-            <label htmlFor="activity-start-date" className="text-[11px] font-medium text-[#6B7280] mb-1">
-              Data de abertura constante no CNPJ
-            </label>
-            <input
-              id="activity-start-date"
-              type="date"
-              value={activityStartDate}
-              max={`${fiscalYear}-12-31`}
-              onChange={(event) => onActivityStartDateChange(event.target.value)}
-              className="min-h-[40px] bg-transparent text-[14px] text-[#111827] text-center focus:outline-none"
-            />
-            <p className="text-[10px] leading-relaxed text-[#6B7280] mt-1">
-              Informe a data oficial do CNPJ. Ela é necessária para calcular o limite proporcional no ano de início.
-            </p>
-          </div>
+          <p className="w-full px-2 -mt-2 text-center text-[10px] leading-relaxed text-[#6B7280]">
+            A atividade escolhida ainda precisa ser conferida no catálogo oficial e nos requisitos legais. O nome da profissão, sozinho, não confirma o enquadramento.
+          </p>
 
           {/* 3. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
           <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
@@ -302,6 +330,9 @@ export function DashboardScreen({
             >
               Valor recebido
             </label>
+            <p className="mb-1 text-[10px] leading-relaxed text-[#6B7280]">
+              Informe somente o que recebeu pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.
+            </p>
 
             <div className="w-full flex items-center justify-between gap-2">
               <button

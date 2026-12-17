@@ -95,16 +95,40 @@ export function ProfessionModal({
           </div>
         </div>
 
+        <p className="px-5 pb-2 text-[11px] leading-relaxed text-[#6B7280] bg-[#F8F9FA]">
+          A busca atual é uma lista inicial. A ausência de uma profissão não significa que ela seja proibida, e a presença não confirma, sozinha, o enquadramento.
+        </p>
+
         {/* Lista alfabética */}
         <div className="flex-1 overflow-y-auto mobile-scroll divide-y divide-[#F3F4F6] px-2 pb-6">
           {filtered.length === 0 ? (
             <div className="py-10 px-4 text-center">
               <p className="text-[14px] font-medium text-[#4B5563]">
-                Nenhuma profissão encontrada para "{query}".
+                Não encontramos uma correspondência cadastrada para "{query}".
               </p>
               <p className="text-[12px] text-[#6B7280] mt-1">
-                Tente buscar por outro termo relacionado à sua atividade.
+                Não escolha uma profissão parecida. A atividade precisa ser conferida na lista oficial antes de avaliar seu enquadramento.
               </p>
+              {query.trim().length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(query.trim());
+                    onClose();
+                  }}
+                  className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[13px] font-semibold text-[#111827]"
+                >
+                  Usar esta descrição provisoriamente
+                </button>
+              )}
+              <a
+                href="https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-block text-[12px] font-semibold text-[#8A6500] underline underline-offset-2"
+              >
+                Consultar Anexo XI oficial
+              </a>
             </div>
           ) : (
             filtered.map((item) => {

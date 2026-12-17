@@ -7,7 +7,7 @@ import { ProfessionModal } from './components/ProfessionModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { ANNUAL_FISCAL_YEAR, MONTHLY_FREE_QUOTA, STORAGE_KEYS, ServiceEntry } from './types';
 import { isSameCalendarMonth } from './utils/format';
-import { calculateAnnualConsideredRevenue, calculateNanoEntrepreneurAnnualThreshold } from './utils/fiscal';
+import { calculateAnnualRecordedRevenue, getNanoEntrepreneurAnnualLimit } from './utils/fiscal';
 
 function readStorageJSON<T>(key: string, fallback: T): T {
   try {
@@ -38,15 +38,10 @@ export default function App() {
     return Array.isArray(loaded) ? loaded : [];
   });
 
-  const [profession, setProfession] = useState<string>(() =>
-    readStorageString(STORAGE_KEYS.PROFESSION, 'Artesão')
-  );
-
-  const [activityStartDate, setActivityStartDate] = useState<string>(() => {
-    const saved = readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, '');
-    const savedYear = Number(saved.slice(0, 4));
-    // Remove o valor padrão antigo (2027-01-01) que era artificial e não informado pelo usuário.
-    return saved && savedYear <= ANNUAL_FISCAL_YEAR ? saved : '';
+  const [profession, setProfession] = useState<string>(() => {
+    const saved = readStorageString(STORAGE_KEYS.PROFESSION, '');
+    // 'Artesão' era o valor padrão antigo, não uma escolha confirmada do usuário.
+    return saved === 'Artesão' ? '' : saved;
   });
 
   const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
@@ -60,6 +55,10 @@ export default function App() {
     reason: 'quota' | 'upgrade';
   }>({ open: false, reason: 'upgrade' });
   const [entryToDelete, setEntryToDelete] = useState<ServiceEntry | null>(null);
+
+  useEffect(() => {
+    if (onboarded && !profession) setIsProfessionModalOpen(true);
+  }, [onboarded, profession]);
 
   useEffect(() => {
     try {
@@ -77,14 +76,6 @@ export default function App() {
     }
   }, [profession]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.ACTIVITY_START_DATE, activityStartDate);
-    } catch {
-      // Ignora erro caso armazenamento esteja indisponível
-    }
-  }, [activityStartDate]);
-
   const sortedEntries = useMemo(
     () =>
       [...entries].sort(
@@ -95,13 +86,13 @@ export default function App() {
 
   // O termômetro acompanha somente os lançamentos do exercício fiscal exibido no app.
   const totalAnnual = useMemo(
-    () => calculateAnnualConsideredRevenue(entries, ANNUAL_FISCAL_YEAR),
+    () => calculateAnnualRecordedRevenue(entries, ANNUAL_FISCAL_YEAR),
     [entries]
   );
 
   const annualLimit = useMemo(
-    () => calculateNanoEntrepreneurAnnualThreshold(activityStartDate, ANNUAL_FISCAL_YEAR),
-    [activityStartDate]
+    () => getNanoEntrepreneurAnnualLimit(ANNUAL_FISCAL_YEAR),
+    []
   );
 
   const monthlyUsedCount = useMemo(() => {
@@ -161,16 +152,12 @@ export default function App() {
       {/* Moldura mobile-first em proporção 9:16 */}
       <div className="relative w-full h-[100dvh] sm:w-[410px] sm:h-[min(92dvh,730px)] bg-[#F8F9FA] sm:rounded-[28px] sm:border sm:border-[#E5E7EB] sm:shadow-[0_24px_60px_-15px_rgba(17,24,39,0.14)] flex flex-col overflow-hidden">
         {!onboarded ? (
-          <WelcomeScreen onStart={handleStartOnboarding} />
+          <WelcomeScreen onStart={() => setIsProfessionModalOpen(true)} />
         ) : (
           <DashboardScreen
             totalAnnual={totalAnnual}
             fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
-            activityStartDate={activityStartDate}
-            onActivityStartDateChange={setActivityStartDate}
-            activityStartDate={activityStartDate}
-            onActivityStartDateChange={setActivityStartDate}
             profession={profession}
             onOpenProfessions={() => setIsProfessionModalOpen(true)}
             onOpenHistory={() => setIsHistoryOpen(true)}
@@ -181,7 +168,10 @@ export default function App() {
         <ProfessionModal
           isOpen={isProfessionModalOpen}
           selectedProfession={profession}
-          onSelect={(nextProfession) => setProfession(nextProfession)}
+          onSelect={(nextProfession) => {
+            setProfession(nextProfession);
+            handleStartOnboarding();
+          }}
           onClose={() => setIsProfessionModalOpen(false)}
         />
 
