@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
 import { getFiscalAlertStage } from '../utils/fiscal';
+import { getProfessionReview, getProfessionReviewLabel } from '../data/professionCatalog';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
 interface DashboardScreenProps {
+  profession: string;
   totalAnnual: number;
   fiscalYear: number;
   annualLimit: number | null;
@@ -16,6 +18,7 @@ interface DashboardScreenProps {
 const STEP_VALUE = 10;
 
 export function DashboardScreen({
+  profession,
   totalAnnual,
   fiscalYear,
   annualLimit,
@@ -82,6 +85,7 @@ export function DashboardScreen({
   const freeMargin = annualLimit == null ? 0 : Math.max(0, annualLimit - totalAnnual);
   const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
+  const professionReview = getProfessionReview(profession);
   const alertStage = getFiscalAlertStage(totalAnnual, annualLimit);
   const isExceeded = alertStage === 'exceeded';
   const isWarning = alertStage === 'warning';
@@ -260,13 +264,10 @@ export function DashboardScreen({
 
             {(isHighAlert || isExceeded) && (
               <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left">
-                <p className="text-[13px] font-bold text-amber-900">Confira sua situação antes de tomar uma decisão</p>
-                <ul className="mt-1 list-disc pl-4 text-[12px] leading-relaxed text-amber-900">
-                  <li>Se você não optou pelo MEI;</li>
-                  <li>Se sua ocupação consta no Anexo XI da Resolução CGSN nº 140/2018;</li>
-                  <li>Se não possui impedimentos legais aplicáveis;</li>
-                  <li>Se a receita bruta foi calculada com a regra correta para sua atividade.</li>
-                </ul>
+                <p className="text-[13px] font-bold text-amber-900">Orientação sobre sua atividade</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-amber-900">{getProfessionReviewLabel(professionReview.status)}.</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-amber-900">{professionReview.note}</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-amber-900">A ocupação é apenas um dos requisitos. O Fisco Atento também precisa verificar as demais condições antes de orientar sobre o enquadramento.</p>
                 <a
                   href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica/cnpj_para_pessoas_fisicas_guia_perguntas_respostas_1.2.pdf"
                   target="_blank"
