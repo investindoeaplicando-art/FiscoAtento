@@ -258,6 +258,26 @@ export function DashboardScreen({
               </p>
             )}
 
+            {(isCritical || isExceeded) && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left">
+                <p className="text-[13px] font-bold text-amber-900">Confira sua situação antes de tomar uma decisão</p>
+                <ul className="mt-1 list-disc pl-4 text-[12px] leading-relaxed text-amber-900">
+                  <li>Se você não optou pelo MEI;</li>
+                  <li>Se sua ocupação consta no Anexo XI da Resolução CGSN nº 140/2018;</li>
+                  <li>Se não possui impedimentos legais aplicáveis;</li>
+                  <li>Se a receita bruta foi calculada com a regra correta para sua atividade.</li>
+                </ul>
+                <a
+                  href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica/cnpj_para_pessoas_fisicas_guia_perguntas_respostas_1.2.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex min-h-[36px] items-center text-[12px] font-bold text-amber-950 underline underline-offset-2"
+                >
+                  Ver guia oficial da Receita Federal
+                </a>
+              </div>
+            )}
+
             {isExceeded && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5 tabular-nums">
                 Referência anual atingida ou ultrapassada em {formatBRL(exceededAmount)}. Isso não determina, sozinho, a obrigação de abrir CNPJ; verifique os demais requisitos.
