@@ -43,7 +43,7 @@ export default function App() {
   );
 
   const [activityStartDate, setActivityStartDate] = useState<string>(() =>
-    readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, `${ANNUAL_FISCAL_YEAR}-01-01`)
+    readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, '')
   );
 
   const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
@@ -162,7 +162,10 @@ export default function App() {
         ) : (
           <DashboardScreen
             totalAnnual={totalAnnual}
+            fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
+            activityStartDate={activityStartDate}
+            onActivityStartDateChange={setActivityStartDate}
             activityStartDate={activityStartDate}
             onActivityStartDateChange={setActivityStartDate}
             profession={profession}
