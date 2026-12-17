@@ -27,6 +27,13 @@ export function HistoryDrawer({
   const quotaPercent = Math.min(100, (monthlyUsedCount / MONTHLY_FREE_QUOTA) * 100);
   const currentMonth = getCurrentMonthLabel();
 
+  const entriesByYear = entries.reduce<Record<string, ServiceEntry[]>>((groups, entry) => {
+    const year = getEntryFiscalYear(entry.createdAt);
+    const key = year == null ? 'Data não identificada' : String(year);
+    (groups[key] ??= []).push(entry);
+    return groups;
+  }, {});
+
   return (
     <div
       className="absolute inset-0 z-40 flex flex-col bg-[#EAECEF]"
@@ -125,7 +132,12 @@ export function HistoryDrawer({
             </div>
           ) : (
             <ul className="bg-white border border-[#E5E7EB] rounded-2xl divide-y divide-[#F3F4F6] overflow-hidden">
-              {entries.map((entry) => (
+              {Object.entries(entriesByYear).map(([year, yearEntries]) => (
+                <Fragment key={year}>
+                  <li className="bg-[#F8F9FA] px-4 py-2 text-[12px] font-bold text-[#4B5563]">
+                    Exercício {year}
+                  </li>
+                  {yearEntries.map((entry) => (
                 <li key={entry.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] font-medium text-[#6B7280] truncate">
@@ -156,6 +168,8 @@ export function HistoryDrawer({
                     <X className="w-4 h-4" />
                   </button>
                 </li>
+                  ))}
+                </Fragment>
               ))}
             </ul>
           )}
