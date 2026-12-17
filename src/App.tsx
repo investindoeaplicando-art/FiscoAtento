@@ -7,7 +7,7 @@ import { ProfessionModal } from './components/ProfessionModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { ANNUAL_FISCAL_YEAR, MONTHLY_FREE_QUOTA, STORAGE_KEYS, ServiceEntry } from './types';
 import { isSameCalendarMonth } from './utils/format';
-import { calculateAnnualConsideredRevenue, getNanoEntrepreneurAnnualLimit } from './utils/fiscal';
+import { calculateAnnualRecordedRevenue, getNanoEntrepreneurAnnualLimit } from './utils/fiscal';
 
 function readStorageJSON<T>(key: string, fallback: T): T {
   try {
@@ -80,7 +80,7 @@ export default function App() {
 
   // O termômetro acompanha somente os lançamentos do exercício fiscal exibido no app.
   const totalAnnual = useMemo(
-    () => calculateAnnualConsideredRevenue(entries, ANNUAL_FISCAL_YEAR),
+    () => calculateAnnualRecordedRevenue(entries, ANNUAL_FISCAL_YEAR),
     [entries]
   );
 
