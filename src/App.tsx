@@ -138,6 +138,7 @@ export default function App() {
           />
         ) : (
           <DashboardScreen
+            profession={profession}
             totalAnnual={totalAnnual}
             fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
