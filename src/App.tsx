@@ -5,7 +5,7 @@ import { HistoryDrawer } from './components/HistoryDrawer';
 import { ProModal } from './components/ProModal';
 import { ProfessionModal } from './components/ProfessionModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
-import { MONTHLY_FREE_QUOTA, STORAGE_KEYS, ServiceEntry } from './types';
+import { ANNUAL_FISCAL_YEAR, MONTHLY_FREE_QUOTA, STORAGE_KEYS, ServiceEntry } from './types';
 import { isSameCalendarMonth } from './utils/format';
 
 function readStorageJSON<T>(key: string, fallback: T): T {
@@ -77,8 +77,16 @@ export default function App() {
     [entries]
   );
 
+  // O termômetro acompanha somente os lançamentos do exercício fiscal exibido no app.
   const totalAnnual = useMemo(
-    () => entries.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
+    () =>
+      entries.reduce((sum, item) => {
+        const createdAt = new Date(item.createdAt);
+        if (Number.isNaN(createdAt.getTime()) || createdAt.getFullYear() !== ANNUAL_FISCAL_YEAR) {
+          return sum;
+        }
+        return sum + (Number(item.amount) || 0);
+      }, 0),
     [entries]
   );
 

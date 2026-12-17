@@ -6,6 +6,8 @@ export interface ServiceEntry {
   createdAt: string;
 }
 
+// Ano de referência do termômetro fiscal apresentado nesta versão do aplicativo.
+export const ANNUAL_FISCAL_YEAR = 2027;
 export const ANNUAL_LIMIT = 55000;
 export const MONTHLY_FREE_QUOTA = 15;
 
