@@ -8,8 +8,6 @@ interface DashboardScreenProps {
   totalAnnual: number;
   fiscalYear: number;
   annualLimit: number | null;
-  isQuotaReached: boolean;
-  onOpenQuotaModal: () => void;
   onOpenHistory: () => void;
   onRegisterEntry: (amount: number, description: string) => boolean;
 }
@@ -20,8 +18,6 @@ export function DashboardScreen({
   totalAnnual,
   fiscalYear,
   annualLimit,
-  isQuotaReached,
-  onOpenQuotaModal,
   onOpenHistory,
   onRegisterEntry,
 }: DashboardScreenProps) {
@@ -135,12 +131,7 @@ export function DashboardScreen({
   }
 
   function handleSubmit() {
-    if (isQuotaReached) {
-      onOpenQuotaModal();
-      return;
-    }
-
-    if (amount <= 0) {
+if (amount <= 0) {
       setFeedback({ type: 'error', message: 'Informe um valor maior que R$ 0,00.' });
       amountInputRef.current?.focus();
       return;
@@ -173,7 +164,7 @@ export function DashboardScreen({
         <button
           type="button"
           onClick={onOpenHistory}
-          aria-label="Abrir menu, cota gratuita e histórico"
+          aria-label="Abrir histórico e opções"
           className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-center rounded-xl text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
         >
           <Menu className="w-6 h-6" />
@@ -419,24 +410,10 @@ export function DashboardScreen({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className={`relative overflow-hidden w-full min-h-[54px] px-5 py-3.5 rounded-2xl flex items-center justify-center font-display font-bold text-[16px] tracking-[-0.01em] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isQuotaReached
-                ? 'bg-[#D1D5DB] border border-[#C4C9D1] text-[#4B5563] shadow-[0_6px_16px_-4px_rgba(17,24,39,0.16)] hover:bg-[#C6CBD3] active:scale-[0.985] transition-colors focus-visible:outline-[#6B7280]'
-                : 'btn-gold text-[#111827] focus-visible:outline-[#B8860B]'
-            }`}
-          >
-            {!isQuotaReached && (
-              <span
-                aria-hidden="true"
-                className="shimmer-beam pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-white/60 to-transparent"
-              />
-            )}
-            <span className="relative z-10 whitespace-nowrap tabular-nums">
-              + Registrar {formatBRL(amount)}
-            </span>
+          <button type="button" onClick={handleSubmit}
+            className="btn-gold relative overflow-hidden w-full min-h-[54px] px-5 py-3.5 rounded-2xl flex items-center justify-center font-display font-bold text-[16px] tracking-[-0.01em] text-[#111827] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]">
+            <span aria-hidden="true" className="shimmer-beam pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+            <span className="relative z-10 whitespace-nowrap tabular-nums">+ Registrar {formatBRL(amount)}</span>
           </button>
         </div>
       </main>
