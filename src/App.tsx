@@ -42,9 +42,12 @@ export default function App() {
     readStorageString(STORAGE_KEYS.PROFESSION, 'Artesão')
   );
 
-  const [activityStartDate, setActivityStartDate] = useState<string>(() =>
-    readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, '')
-  );
+  const [activityStartDate, setActivityStartDate] = useState<string>(() => {
+    const saved = readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, '');
+    const savedYear = Number(saved.slice(0, 4));
+    // Remove o valor padrão antigo (2027-01-01) que era artificial e não informado pelo usuário.
+    return saved && savedYear <= ANNUAL_FISCAL_YEAR ? saved : '';
+  });
 
   const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
     () => readStorageString(STORAGE_KEYS.PRO_WAITLIST, 'false') === 'true'
