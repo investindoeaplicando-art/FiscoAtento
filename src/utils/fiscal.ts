@@ -32,3 +32,21 @@ export function calculateAnnualRecordedRevenue(entries: ServiceEntry[], fiscalYe
     getEntryFiscalYear(entry.createdAt) === fiscalYear ? total + getRecordedRevenue(entry) : total, 0);
 }
 
+
+export type FiscalAlertStage = 'none' | 'warning' | 'critical' | 'high' | 'exceeded';
+
+/**
+ * Faixa visual preventiva do aplicativo. Os percentuais são alertas de UX,
+ * não limites ou faixas legais.
+ */
+export function getFiscalAlertStage(totalAnnual: number, annualLimit: number | null): FiscalAlertStage {
+  if (annualLimit == null || !Number.isFinite(annualLimit) || annualLimit <= 0) return 'none';
+  if (!Number.isFinite(totalAnnual) || totalAnnual < 0) return 'none';
+
+  const percent = (totalAnnual / annualLimit) * 100;
+  if (percent >= 100) return 'exceeded';
+  if (percent >= 85) return 'high';
+  if (percent >= 70) return 'critical';
+  if (percent >= 50) return 'warning';
+  return 'none';
+}
