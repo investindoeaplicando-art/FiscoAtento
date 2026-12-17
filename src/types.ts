@@ -1,0 +1,17 @@
+export interface ServiceEntry {
+  id: string;
+  amount: number;
+  profession: string;
+  description: string;
+  createdAt: string;
+}
+
+export const ANNUAL_LIMIT = 55000;
+export const MONTHLY_FREE_QUOTA = 15;
+
+export const STORAGE_KEYS = {
+  ONBOARDED: 'fisco_atento_onboarded',
+  ENTRIES: 'fisco_atento_entries',
+  PROFESSION: 'fisco_atento_profession',
+  PRO_WAITLIST: 'fisco_atento_pro_interest',
+} as const;
