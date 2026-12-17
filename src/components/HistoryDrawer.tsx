@@ -3,7 +3,6 @@ import { Fragment } from 'react';
 import { getEntryFiscalYear } from '../utils/fiscal';
 import { ServiceEntry } from '../types';
 import { formatBRL, formatEntryDate } from '../utils/format';
-import { getProfessionReview, getProfessionReviewLabel } from '../data/professionCatalog';
 
 interface HistoryDrawerProps {
   isOpen: boolean;
@@ -25,8 +24,6 @@ export function HistoryDrawer({
   onRequestEdit,
 }: HistoryDrawerProps) {
   if (!isOpen) return null;
-
-  const professionReview = getProfessionReview(profession);
 
   const entriesByYear = entries.reduce<Record<string, ServiceEntry[]>>((groups, entry) => {
     const year = getEntryFiscalYear(entry.createdAt);
@@ -89,14 +86,7 @@ export function HistoryDrawer({
           </button>
 
           <div className="mt-2.5 pt-2.5 border-t border-[#F3F4F6]">
-            <p className={`text-[12px] font-semibold ${professionReview.status === "listed" ? "text-emerald-700" : professionReview.status === "needs_detail" ? "text-amber-700" : "text-[#6B7280]"}`}>
-              {getProfessionReviewLabel(professionReview.status)}
-            </p>
-            <p className="text-[11px] leading-relaxed text-[#4B5563] mt-1">{professionReview.note}</p>
-            {professionReview.officialOccupation && (
-              <p className="text-[10px] leading-relaxed text-[#6B7280] mt-1">Ocupação oficial: {professionReview.officialOccupation}{professionReview.cnae ? ` · CNAE ${professionReview.cnae}` : ""}</p>
-            )}
-            <p className="text-[11px] leading-relaxed text-[#4B5563] mt-2">A presença no Anexo XI é apenas um dos requisitos. O aplicativo ainda precisa analisar as demais condições antes de apresentar uma orientação sobre nanoempreendedor.</p>
+            <p className="text-[12px] leading-relaxed text-[#4B5563]">Sua atividade está registrada. O Fisco Atento pode ajudar a conferir sua situação com algumas perguntas simples.</p>
           </div>
           <p className="text-[11px] leading-relaxed text-[#6B7280] mt-2">Seus registros ficam salvos neste aparelho. Evite limpar os dados do navegador para não perder seu histórico.</p>
         </section>
