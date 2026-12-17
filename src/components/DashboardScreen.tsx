@@ -184,7 +184,7 @@ export function DashboardScreen({
             className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-4 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
             <p className="text-[13px] font-medium text-[#4B5563]">
-              Receita considerada no ano-calendário de {fiscalYear}
+              Recebimentos registrados em {fiscalYear}
             </p>
 
             <p className="font-display font-extrabold text-[30px] leading-tight text-[#111827] tabular-nums tracking-tight mt-1">
@@ -262,6 +262,23 @@ export function DashboardScreen({
               <p className="text-[12px] font-semibold text-red-600 mt-1.5 tabular-nums">
                 Referência anual atingida ou ultrapassada em {formatBRL(exceededAmount)}. Isso não determina, sozinho, a obrigação de abrir CNPJ; verifique os demais requisitos.
               </p>
+            )}
+
+            {isExceeded && (
+              <div role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-left">
+                <p className="text-[13px] font-bold text-red-800">O que fazer agora?</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-red-800">
+                  Não conclua que precisa abrir uma empresa apenas por este valor. O enquadramento também depende da ocupação e de outros requisitos. Confira a orientação oficial antes de tomar uma decisão.
+                </p>
+                <a
+                  href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex min-h-[36px] items-center text-[12px] font-bold text-red-900 underline underline-offset-2"
+                >
+                  Consultar orientações da Receita Federal
+                </a>
+              </div>
             )}
           </section>
 
