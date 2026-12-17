@@ -1,4 +1,4 @@
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, Pencil, X } from 'lucide-react';
 import { Fragment } from 'react';
 import { getEntryFiscalYear } from '../utils/fiscal';
 import { ServiceEntry } from '../types';
@@ -11,6 +11,7 @@ interface HistoryDrawerProps {
   onOpenProfessions: () => void;
   onClose: () => void;
   onRequestDelete: (entry: ServiceEntry) => void;
+  onRequestEdit: (entry: ServiceEntry) => void;
 }
 
 export function HistoryDrawer({
@@ -20,6 +21,7 @@ export function HistoryDrawer({
   onOpenProfessions,
   onClose,
   onRequestDelete,
+  onRequestEdit,
 }: HistoryDrawerProps) {
   if (!isOpen) return null;
 
@@ -138,6 +140,10 @@ export function HistoryDrawer({
                     )}
                   </div>
 
+                  <div className="flex items-center gap-1 shrink-0 -mt-1.5 -mr-1.5">
+                  <button type="button" onClick={() => onRequestEdit(entry)} aria-label={`Editar lançamento de ${formatBRL(entry.amount)}`} className="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-[#9CA3AF] hover:text-[#8A6500] hover:bg-amber-50 transition-colors cursor-pointer">
+                    <Pencil className="w-4 h-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => onRequestDelete(entry)}
@@ -146,6 +152,7 @@ export function HistoryDrawer({
                   >
                     <X className="w-4 h-4" />
                   </button>
+                  </div>
                 </li>
                   ))}
                 </Fragment>
