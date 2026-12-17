@@ -38,9 +38,11 @@ export default function App() {
     return Array.isArray(loaded) ? loaded : [];
   });
 
-  const [profession, setProfession] = useState<string>(() =>
-    readStorageString(STORAGE_KEYS.PROFESSION, 'Artesão')
-  );
+  const [profession, setProfession] = useState<string>(() => {
+    const saved = readStorageString(STORAGE_KEYS.PROFESSION, '');
+    // 'Artesão' era o valor padrão antigo, não uma escolha confirmada do usuário.
+    return saved === 'Artesão' ? '' : saved;
+  });
 
   const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
     () => readStorageString(STORAGE_KEYS.PRO_WAITLIST, 'false') === 'true'
@@ -53,6 +55,10 @@ export default function App() {
     reason: 'quota' | 'upgrade';
   }>({ open: false, reason: 'upgrade' });
   const [entryToDelete, setEntryToDelete] = useState<ServiceEntry | null>(null);
+
+  useEffect(() => {
+    if (onboarded && !profession) setIsProfessionModalOpen(true);
+  }, [onboarded, profession]);
 
   useEffect(() => {
     try {
@@ -146,7 +152,7 @@ export default function App() {
       {/* Moldura mobile-first em proporção 9:16 */}
       <div className="relative w-full h-[100dvh] sm:w-[410px] sm:h-[min(92dvh,730px)] bg-[#F8F9FA] sm:rounded-[28px] sm:border sm:border-[#E5E7EB] sm:shadow-[0_24px_60px_-15px_rgba(17,24,39,0.14)] flex flex-col overflow-hidden">
         {!onboarded ? (
-          <WelcomeScreen onStart={handleStartOnboarding} />
+          <WelcomeScreen onStart={() => setIsProfessionModalOpen(true)} />
         ) : (
           <DashboardScreen
             totalAnnual={totalAnnual}
@@ -162,7 +168,10 @@ export default function App() {
         <ProfessionModal
           isOpen={isProfessionModalOpen}
           selectedProfession={profession}
-          onSelect={(nextProfession) => setProfession(nextProfession)}
+          onSelect={(nextProfession) => {
+            setProfession(nextProfession);
+            handleStartOnboarding();
+          }}
           onClose={() => setIsProfessionModalOpen(false)}
         />
 
