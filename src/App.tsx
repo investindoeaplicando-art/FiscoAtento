@@ -7,7 +7,7 @@ import { ProfessionModal } from './components/ProfessionModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { ANNUAL_FISCAL_YEAR, MONTHLY_FREE_QUOTA, STORAGE_KEYS, ServiceEntry } from './types';
 import { isSameCalendarMonth } from './utils/format';
-import { calculateAnnualConsideredRevenue } from './utils/fiscal';
+import { calculateAnnualConsideredRevenue, calculateNanoEntrepreneurAnnualThreshold } from './utils/fiscal';
 
 function readStorageJSON<T>(key: string, fallback: T): T {
   try {
@@ -42,6 +42,10 @@ export default function App() {
     readStorageString(STORAGE_KEYS.PROFESSION, 'Artesão')
   );
 
+  const [activityStartDate, setActivityStartDate] = useState<string>(() =>
+    readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, `${ANNUAL_FISCAL_YEAR}-01-01')
+  );
+
   const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
     () => readStorageString(STORAGE_KEYS.PRO_WAITLIST, 'false') === 'true'
   );
@@ -70,6 +74,14 @@ export default function App() {
     }
   }, [profession]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.ACTIVITY_START_DATE, activityStartDate);
+    } catch {
+      // Ignora erro caso armazenamento esteja indisponível
+    }
+  }, [activityStartDate]);
+
   const sortedEntries = useMemo(
     () =>
       [...entries].sort(
@@ -82,6 +94,11 @@ export default function App() {
   const totalAnnual = useMemo(
     () => calculateAnnualConsideredRevenue(entries, ANNUAL_FISCAL_YEAR),
     [entries]
+  );
+
+  const annualLimit = useMemo(
+    () => calculateNanoEntrepreneurAnnualThreshold(activityStartDate, ANNUAL_FISCAL_YEAR),
+    [activityStartDate]
   );
 
   const monthlyUsedCount = useMemo(() => {
@@ -145,6 +162,9 @@ export default function App() {
         ) : (
           <DashboardScreen
             totalAnnual={totalAnnual}
+            annualLimit={annualLimit}
+            activityStartDate={activityStartDate}
+            onActivityStartDateChange={setActivityStartDate}
             profession={profession}
             onOpenProfessions={() => setIsProfessionModalOpen(true)}
             onOpenHistory={() => setIsHistoryOpen(true)}

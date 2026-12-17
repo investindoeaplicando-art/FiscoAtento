@@ -35,3 +35,27 @@ export function calculateAnnualConsideredRevenue(
     return total + getConsideredRevenue(entry);
   }, 0);
 }
+
+/**
+ * Calcula a referência anual do nanoempreendedor para 2027.
+ * A LC 238/2026, art. 2º, parágrafo único, prevê R$ 9.166,67
+ * por mês de atividade no ano de início, considerando frações
+ * de mês como mês inteiro. O limite do nanoempreendedor é 50%.
+ */
+export function calculateNanoEntrepreneurAnnualThreshold(
+  activityStartDate: string,
+  fiscalYear: number
+): number {
+  const [year, month] = activityStartDate.split('-').map(Number);
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+    return 55000;
+  }
+
+  if (year < fiscalYear) return 55000;
+  if (year > fiscalYear) return 0;
+
+  const monthsInActivityYear = 13 - month;
+  if (monthsInActivityYear >= 12) return 55000;
+
+  return Math.round(9166.67 * monthsInActivityYear * 0.5 * 100) / 100;
+}

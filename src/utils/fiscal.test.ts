@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateAnnualConsideredRevenue, getConsideredRevenue } from './fiscal';
+import { calculateAnnualConsideredRevenue, calculateNanoEntrepreneurAnnualThreshold, getConsideredRevenue } from './fiscal';
 import { ServiceEntry } from '../types';
 
 function entry(overrides: Partial<ServiceEntry> = {}): ServiceEntry {
@@ -36,5 +36,21 @@ describe('cálculo da receita considerada', () => {
   it('ignora valores inválidos ou negativos', () => {
     assert.equal(getConsideredRevenue(entry({ amount: Number.NaN })), 0);
     assert.equal(getConsideredRevenue(entry({ amount: -10 })), 0);
+  });
+});
+
+describe('limite proporcional no início da atividade', () => {
+  it('mantém a referência anual integral para atividade iniciada antes ou em janeiro', () => {
+    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2026-05-10', 2027), 55000);
+    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-01-31', 2027), 55000);
+  });
+
+  it('considera o mês de início inteiro e calcula os meses restantes', () => {
+    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-07-20', 2027), 27500.01);
+    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-12-31', 2027), 4583.34);
+  });
+
+  it('retorna zero quando a atividade começa após o exercício fiscal', () => {
+    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2028-01-01', 2027), 0);
   });
 });

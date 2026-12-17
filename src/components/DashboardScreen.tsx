@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
-import { ANNUAL_LIMIT } from '../types';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
 interface DashboardScreenProps {
   totalAnnual: number;
+  annualLimit: number;
+  activityStartDate: string;
+  onActivityStartDateChange: (date: string) => void;
   profession: string;
   onOpenProfessions: () => void;
   onOpenHistory: () => void;
@@ -17,6 +19,9 @@ const STEP_VALUE = 10;
 
 export function DashboardScreen({
   totalAnnual,
+  annualLimit,
+  activityStartDate,
+  onActivityStartDateChange,
   profession,
   onOpenProfessions,
   onOpenHistory,
@@ -77,12 +82,12 @@ export function DashboardScreen({
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
-  const rawPercent = (totalAnnual / ANNUAL_LIMIT) * 100;
+  const rawPercent = annualLimit > 0 ? (totalAnnual / annualLimit) * 100 : totalAnnual > 0 ? 100 : 0;
   const barPercent = Math.min(100, Math.max(0, rawPercent));
-  const freeMargin = Math.max(0, ANNUAL_LIMIT - totalAnnual);
+  const freeMargin = Math.max(0, annualLimit - totalAnnual);
 
-  // A lei exige receita inferior a 50% do limite anual do MEI.
-  const isExceeded = totalAnnual >= ANNUAL_LIMIT;
+  // A lei exige receita inferior à metade do limite aplicável ao MEI.
+  const isExceeded = annualLimit === 0 ? totalAnnual > 0 : totalAnnual >= annualLimit;
   const isWarning = rawPercent > 80 && !isExceeded;
 
   const progressBarClass = isExceeded
@@ -186,7 +191,7 @@ export function DashboardScreen({
             </p>
 
             <p className="text-[12px] text-[#6B7280] tabular-nums mt-0.5">
-              Referência: menos de R$ 55.000
+              Referência: menos de {formatBRL(annualLimit)}
             </p>
 
             {/* Barra de progresso visual com cifrão no ponto de avanço e leão no canto direito */}
@@ -248,7 +253,7 @@ export function DashboardScreen({
 
             {isExceeded && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5 tabular-nums">
-                Referência atingida. A regra exige receita inferior a R$ 55.000.
+                Referência atingida. A regra exige receita inferior a {formatBRL(annualLimit)}.
               </p>
             )}
 
@@ -273,6 +278,23 @@ export function DashboardScreen({
               <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
             </span>
           </button>
+
+          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
+            <label htmlFor="activity-start-date" className="text-[11px] font-medium text-[#6B7280] mb-1">
+              Início da atividade
+            </label>
+            <input
+              id="activity-start-date"
+              type="date"
+              value={activityStartDate}
+              max="2027-12-31"
+              onChange={(event) => onActivityStartDateChange(event.target.value)}
+              className="min-h-[40px] bg-transparent text-[14px] text-[#111827] text-center focus:outline-none"
+            />
+            <p className="text-[10px] text-[#6B7280] mt-1">
+              Se começou em 2027, o limite é proporcional aos meses restantes; frações de mês contam como mês inteiro.
+            </p>
+          </div>
 
           {/* 3. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
           <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
