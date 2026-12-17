@@ -82,15 +82,18 @@ export function DashboardScreen({
   const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
   const isExceeded = annualLimit != null && totalAnnual >= annualLimit;
-  const isWarning = annualLimit != null && rawPercent >= 60 && rawPercent < 80;
-  const isCritical = annualLimit != null && rawPercent >= 80 && !isExceeded;
+  const isWarning = annualLimit != null && rawPercent >= 50 && rawPercent < 70;
+  const isCritical = annualLimit != null && rawPercent >= 70 && rawPercent < 85;
+  const isHighAlert = annualLimit != null && rawPercent >= 85 && !isExceeded;
 
   const progressBarClass = isExceeded
     ? 'bg-red-600'
-    : isCritical
+    : isHighAlert
       ? 'bg-red-500'
-      : isWarning
-        ? 'bg-amber-500'
+      : isCritical
+        ? 'bg-orange-500'
+        : isWarning
+          ? 'bg-amber-500'
         : 'bg-gradient-to-r from-[#E6C252] via-[#D4AF37] to-[#B8860B]';
 
   function syncAmountValue(nextValue: number) {
@@ -243,17 +246,17 @@ export function DashboardScreen({
 
             {isWarning && (
               <p className="text-[12px] font-semibold text-amber-700 mt-1.5">
-                Atenção preventiva: você já utilizou 60% da referência anual. Acompanhe seus próximos recebimentos.
+                Atenção preventiva: você já utilizou 50% da referência anual. Acompanhe seus próximos recebimentos.
               </p>
             )}
 
             {isCritical && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5">
-                Alerta: você já utilizou 80% da referência. Consulte as orientações da sua atividade antes de continuar.
+                Alerta: você já utilizou 70% da referência anual. Confira as orientações aplicáveis à sua atividade.
               </p>
             )}
 
-            {(isCritical || isExceeded) && (
+            {(isHighAlert || isExceeded) && (
               <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left">
                 <p className="text-[13px] font-bold text-amber-900">Confira sua situação antes de tomar uma decisão</p>
                 <ul className="mt-1 list-disc pl-4 text-[12px] leading-relaxed text-amber-900">
@@ -271,6 +274,10 @@ export function DashboardScreen({
                   Ver guia oficial da Receita Federal
                 </a>
               </div>
+            )}
+
+            {isHighAlert && !isExceeded && (
+              <p className="text-[12px] font-semibold text-red-600 mt-1.5">Alerta importante: você já utilizou 85% da referência anual. Procure orientação antes de tomar decisões sobre sua atividade.</p>
             )}
 
             {isExceeded && (
@@ -301,7 +308,7 @@ export function DashboardScreen({
           <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
             <label
               htmlFor="amount-input"
-              className="text-[11px] font-medium text-[#6B7280] mb-0.5"
+              className="text-[13px] font-bold text-[#111827] mb-1"
             >
               Valor recebido
             </label>
@@ -356,7 +363,7 @@ export function DashboardScreen({
           <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-2 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
             <label
               htmlFor="description-input"
-              className="text-[11px] font-medium text-[#6B7280] mb-0.5"
+              className="text-[13px] font-bold text-[#111827] mb-1"
             >
               Descrição do serviço (opcional)
             </label>
