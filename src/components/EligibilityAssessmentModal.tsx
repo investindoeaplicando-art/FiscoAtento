@@ -95,7 +95,7 @@ export function EligibilityAssessmentModal({
     || answers.participatesInCompany === true
     || answers.multipleEstablishments === true
     || answers.assignsLabor === true;
-  const currentQuestion = QUESTIONS[step];
+  const currentQuestion = QUESTIONS[Math.min(step, QUESTIONS.length - 1)];
   const currentAnswer = answers[currentQuestion.key];
 
   function answer(value: boolean) {
