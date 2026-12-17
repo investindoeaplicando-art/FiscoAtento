@@ -109,6 +109,26 @@ export function ProfessionModal({
               <p className="text-[12px] text-[#6B7280] mt-1">
                 Não escolha uma profissão parecida. A atividade precisa ser conferida na lista oficial antes de avaliar seu enquadramento.
               </p>
+              {query.trim().length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(query.trim());
+                    onClose();
+                  }}
+                  className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[13px] font-semibold text-[#111827]"
+                >
+                  Usar esta descrição provisoriamente
+                </button>
+              )}
+              <a
+                href="https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-block text-[12px] font-semibold text-[#8A6500] underline underline-offset-2"
+              >
+                Consultar Anexo XI oficial
+              </a>
             </div>
           ) : (
             filtered.map((item) => {
