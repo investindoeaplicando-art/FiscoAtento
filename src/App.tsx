@@ -27,9 +27,10 @@ function readStorageString(key: string, fallback: string): string {
 }
 
 export default function App() {
-  const [onboarded, setOnboarded] = useState<boolean>(
-    () => readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
-  );
+  const [onboarded, setOnboarded] = useState<boolean>(() => {
+    if (import.meta.env.DEV) return false;
+    return readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true';
+  });
 
   const [entries, setEntries] = useState<ServiceEntry[]>(() => {
     const loaded = readStorageJSON<ServiceEntry[]>(STORAGE_KEYS.ENTRIES, []);

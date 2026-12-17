@@ -27,7 +27,7 @@ export function HistoryDrawer({
 
   return (
     <div
-      className="absolute inset-0 z-40 flex flex-col bg-[#F8F9FA]"
+      className="absolute inset-0 z-40 flex flex-col bg-[#EAECEF]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="history-drawer-title"

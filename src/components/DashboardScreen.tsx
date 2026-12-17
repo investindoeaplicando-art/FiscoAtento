@@ -154,9 +154,9 @@ export function DashboardScreen({
       }).format(amount);
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F8F9FA] overflow-hidden">
+    <div className="flex-1 flex flex-col bg-[#EAECEF] overflow-hidden">
       {/* Cabeçalho compacto: logo à esquerda (sem botão voltar) e menu sanduíche à direita */}
-      <header className="h-14 px-4 bg-white border-b border-[#E5E7EB] flex items-center justify-between shrink-0">
+      <header className="h-14 px-4 bg-white border-b border-[#E2E5EA] flex items-center justify-between shrink-0">
         <Logo variant="compact" />
 
         <button
@@ -170,12 +170,12 @@ export function DashboardScreen({
       </header>
 
       {/* Corpo rigorosamente centralizado */}
-      <main className="flex-1 overflow-y-auto mobile-scroll px-5 py-4 flex flex-col items-center justify-between gap-3.5">
+      <main className="flex-1 overflow-y-auto mobile-scroll px-5 pt-4 pb-6 flex flex-col items-center justify-between gap-3.5">
         <div className="w-full flex flex-col items-center gap-3.5">
           {/* 1. Termômetro Fiscal */}
           <section
             aria-label="Termômetro Fiscal 2027"
-            className="w-full bg-white border border-[#E5E7EB] rounded-2xl px-4 py-4 shadow-[0_2px_10px_-4px_rgba(17,24,39,0.05)] text-center"
+            className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-4 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
             <p className="text-[13px] font-medium text-[#4B5563]">
               Faturamento acumulado em 2027
@@ -257,7 +257,7 @@ export function DashboardScreen({
           <button
             type="button"
             onClick={onOpenProfessions}
-            className="w-full bg-white border border-[#E5E7EB] hover:border-[#D4AF37] rounded-2xl px-4 py-2.5 min-h-[54px] flex flex-col items-center justify-center text-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
+            className="w-full bg-white border border-[#E2E5EA] hover:border-[#D4AF37] rounded-2xl px-4 py-2.5 min-h-[54px] shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center justify-center text-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
           >
             <span className="text-[11px] font-medium text-[#6B7280]">
               Atividade profissional
@@ -271,7 +271,7 @@ export function DashboardScreen({
           </button>
 
           {/* 3. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
-          <div className="w-full bg-white border border-[#E5E7EB] rounded-2xl px-3 py-2.5 flex flex-col items-center text-center">
+          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
             <label
               htmlFor="amount-input"
               className="text-[11px] font-medium text-[#6B7280] mb-1"
@@ -323,7 +323,7 @@ export function DashboardScreen({
           </div>
 
           {/* 4. Campo Descrição do Serviço (opcional) com máximo 5 linhas por padrão */}
-          <div className="w-full bg-white border border-[#E5E7EB] rounded-2xl px-4 py-2.5 flex flex-col items-center text-center">
+          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
             <label
               htmlFor="description-input"
               className="text-[11px] font-medium text-[#6B7280] mb-1"
@@ -366,7 +366,7 @@ export function DashboardScreen({
         </div>
 
         {/* 5. Botão de Ação + feedback visual rápido */}
-        <div className="w-full flex flex-col items-center gap-2 pb-1">
+        <div className="w-full flex flex-col items-center gap-2 pb-2">
           {feedback && (
             <div
               role="status"
@@ -384,7 +384,11 @@ export function DashboardScreen({
             onClick={handleSubmit}
             className="btn-gold relative overflow-hidden w-full min-h-[54px] px-5 py-3.5 rounded-2xl flex items-center justify-center font-display font-bold text-[16px] text-[#111827] tracking-[-0.01em] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
           >
-            <span className="whitespace-nowrap tabular-nums">
+            <span
+              aria-hidden="true"
+              className="shimmer-beam pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-white/60 to-transparent"
+            />
+            <span className="relative z-10 whitespace-nowrap tabular-nums">
               + Registrar {formatBRL(amount)}
             </span>
           </button>
