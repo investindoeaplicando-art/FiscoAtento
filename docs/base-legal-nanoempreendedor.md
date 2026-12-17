@@ -12,6 +12,20 @@ A orientação institucional da Receita Federal (Guia CNPJ para Pessoas Físicas
 
 A verificação da ocupação não pode ser feita apenas por semelhança textual ou por uma classificação CBO. É necessário relacionar a atividade efetivamente exercida à ocupação oficial e ao CNAE correspondente no Anexo XI vigente.
 
+## Catálogo inicial de ocupações
+
+Em 17/12/2026 foi iniciada a conferência individual das atividades populares do aplicativo contra o Anexo XI oficial da Resolução CGSN nº 140/2018, consultado na página de normas da Receita Federal. A base de código fica em `src/data/professionCatalog.ts`.
+
+O catálogo distingue três situações:
+
+- `listed`: foi localizada uma ocupação oficial com correspondência direta para o nome popular cadastrado;
+- `needs_detail`: o nome popular pode representar ocupações oficiais diferentes, ou possui escopo mais amplo que a descrição oficial; é necessário esclarecer qual serviço é prestado;
+- `not_reviewed`: a atividade ainda não foi conferida individualmente. Isso não significa que seja proibida.
+
+A correspondência deve considerar a primeira coluna do Anexo XI (ocupação), não apenas o CNAE. A Receita Federal alerta que um mesmo CNAE pode abranger ocupações que não estão todas autorizadas. Sinônimos e palavras-chave servem para busca, mas não comprovam enquadramento.
+
+A indicação `listed` confirma somente que a ocupação foi localizada no Anexo XI. Ela **não confirma elegibilidade ao nanoempreendedor**, que ainda depende de receita e dos demais requisitos legais. O catálogo é uma primeira conferência e precisa ser ampliado, versionado e revisado sempre que o Anexo XI mudar.
+
 ## Referências anuais usadas pelo protótipo
 
 | Ano-calendário | Limite MEI de referência | Metade (nano) |
@@ -45,14 +59,16 @@ O protótipo não aplica proporcionalidade de limite automaticamente. A regra es
 ## Fontes oficiais
 
 - Receita Federal — Guia CNPJ para Pessoas Físicas, versão 1.2 (dezembro de 2026): https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica/cnpj_para_pessoas_fisicas_guia_perguntas_respostas_1.2.pdf
-- Anexo XI da Resolução CGSN nº 140/2018 — Ocupações permitidas ao MEI: https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961
+- Receita Federal — Anexo XI da Resolução CGSN nº 140/2018, ocupações permitidas ao MEI: https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961
+- Receita Federal/Simples Nacional — Anexo XI em PDF (Tabela A e Tabela B): https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/anexo_xi.pdf
+- Receita Federal — Manual de Desenquadramento do SIMEI, orientação para conferir a coluna “ocupação”: https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/Manual_Desenquadramento_SIMEI.pdf
 - LC nº 214/2025 compilada: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm
 - LC nº 238/2026: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp238.htm
 - Receita Federal — CNPJ da Pessoa Física: https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica
 
 ## Pendências antes de declarar o motor fiscal pronto
 
-1. Importar e versionar o Anexo XI oficial completo, com CNAEs, descrições e aliases populares.
+1. Completar a conferência de todas as atividades oferecidas no seletor e importar/versionar o Anexo XI oficial completo, com CNAEs, descrições e aliases populares.
 2. Criar fluxo de perguntas sobre os impedimentos legais, sem coletar dados pessoais desnecessários.
 3. Fazer revisão jurídica/contábil das regras e datas de vigência, inclusive da regra de 25%.
 4. Implementar atualização controlada do catálogo e das regras, com fonte, data de vigência, revisão e testes.
