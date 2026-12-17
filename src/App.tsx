@@ -27,7 +27,7 @@ function readStorageString(key: string, fallback: string): string {
 
 export default function App() {
   const [onboarded, setOnboarded] = useState<boolean>(
-    () => readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
+    () => import.meta.env.DEV ? false : readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
   );
 
   const [entries, setEntries] = useState<ServiceEntry[]>(() => {
@@ -36,6 +36,7 @@ export default function App() {
   });
 
   const [profession, setProfession] = useState<string>(() => {
+    if (import.meta.env.DEV) return '';
     const saved = readStorageString(STORAGE_KEYS.PROFESSION, '');
     // 'Artesão' era o valor padrão antigo, não uma escolha confirmada do usuário.
     return saved === 'Artesão' ? '' : saved;
