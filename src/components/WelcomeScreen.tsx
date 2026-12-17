@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { PROFESSIONS, filterProfessions } from '../data/professions';
+import { getProfessionReview, getProfessionReviewLabel } from '../data/professionCatalog';
 import { Logo } from './Logo';
 
 interface WelcomeScreenProps {
@@ -262,6 +263,12 @@ export function WelcomeScreen({
           )}
         </div>
 
+        {!isSearchActive && selectedProfession && (
+          <p className="text-[11px] leading-relaxed text-center text-[#4B5563] px-1">
+            {getProfessionReviewLabel(getProfessionReview(selectedProfession).status)}. O aplicativo continuará a análise depois da seleção.
+          </p>
+        )}
+
         {/* Botão principal e aviso discreto (exibidos quando a lista de busca está fechada) */}
         {!isSearchActive && (
           <>
@@ -293,7 +300,7 @@ export function WelcomeScreen({
                 Não encontramos "{searchText.trim()}" na lista inicial.
               </p>
               <p className="text-[12px] text-[#6B7280] mt-1">
-                Você pode continuar usando esta descrição provisoriamente ou consultar o Anexo XI oficial.
+                Você pode informar esta atividade. O Fisco Atento vai mantê-la como não verificada até conseguir relacioná-la com segurança a uma ocupação oficial.
               </p>
               {searchText.trim().length >= 2 && (
                 <button
@@ -301,7 +308,7 @@ export function WelcomeScreen({
                   onClick={() => handlePickProfession(searchText.trim())}
                   className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[13px] font-semibold text-[#111827] cursor-pointer"
                 >
-                  Usar "{searchText.trim()}"
+                  Informar "{searchText.trim()}"
                 </button>
               )}
               <div>
