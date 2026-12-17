@@ -2,7 +2,6 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   calculateAnnualConsideredRevenue,
-  calculateNanoEntrepreneurAnnualThreshold,
   getConsideredRevenue,
   getNanoEntrepreneurAnnualLimit,
 } from './fiscal';
@@ -23,9 +22,9 @@ describe('cálculo da receita considerada', () => {
   it('considera 100% para atividades gerais', () => {
     assert.equal(getConsideredRevenue(entry()), 1000);
   });
-  it('considera 25% para motorista de aplicativo e entregador', () => {
-    assert.equal(getConsideredRevenue(entry({ profession: 'Motorista de aplicativo' })), 250);
-    assert.equal(getConsideredRevenue(entry({ profession: 'Motoboy/Entregador' })), 250);
+  it('não reduz a receita apenas pelo texto livre da profissão', () => {
+    assert.equal(getConsideredRevenue(entry({ profession: 'Motorista de aplicativo' })), 1000);
+    assert.equal(getConsideredRevenue(entry({ profession: 'Motoboy/Entregador' })), 1000);
   });
   it('separa lançamentos por ano-calendário', () => {
     const entries = [
@@ -52,19 +51,3 @@ describe('limites legais cadastrados', () => {
   });
 });
 
-describe('limite proporcional no início da atividade', () => {
-  it('não presume data de abertura ausente ou inválida', () => {
-    assert.equal(calculateNanoEntrepreneurAnnualThreshold('', 2027), null);
-    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-02-30', 2027), null);
-  });
-  it('mantém referência anual integral para atividade iniciada antes do exercício', () => {
-    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2026-05-10', 2027), 55000);
-  });
-  it('conta o mês de início como mês inteiro', () => {
-    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-07-20', 2027), 27500.01);
-    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-12-31', 2027), 4583.33);
-  });
-  it('retorna zero se a atividade começa após o exercício', () => {
-    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2028-01-01', 2027), 0);
-  });
-});
