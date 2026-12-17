@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
-import { ANNUAL_LIMIT } from '../types';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
 interface DashboardScreenProps {
   totalAnnual: number;
+  fiscalYear: number;
+  annualLimit: number | null;
+  activityStartDate: string;
+  onActivityStartDateChange: (date: string) => void;
   profession: string;
   onOpenProfessions: () => void;
   onOpenHistory: () => void;
@@ -17,6 +20,10 @@ const STEP_VALUE = 10;
 
 export function DashboardScreen({
   totalAnnual,
+  fiscalYear,
+  annualLimit,
+  activityStartDate,
+  onActivityStartDateChange,
   profession,
   onOpenProfessions,
   onOpenHistory,
@@ -77,13 +84,13 @@ export function DashboardScreen({
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
-  const rawPercent = (totalAnnual / ANNUAL_LIMIT) * 100;
+  const rawPercent = annualLimit && annualLimit > 0 ? (totalAnnual / annualLimit) * 100 : 0;
   const barPercent = Math.min(100, Math.max(0, rawPercent));
-  const freeMargin = Math.max(0, ANNUAL_LIMIT - totalAnnual);
-  const exceededAmount = Math.max(0, totalAnnual - ANNUAL_LIMIT);
+  const freeMargin = annualLimit == null ? 0 : Math.max(0, annualLimit - totalAnnual);
+  const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
-  const isExceeded = rawPercent > 100;
-  const isWarning = rawPercent > 80 && rawPercent <= 100;
+  const isExceeded = annualLimit != null && totalAnnual >= annualLimit;
+  const isWarning = annualLimit != null && rawPercent > 80 && !isExceeded;
 
   const progressBarClass = isExceeded
     ? 'bg-red-600'
@@ -174,11 +181,11 @@ export function DashboardScreen({
         <div className="w-full flex flex-col items-center gap-3.5">
           {/* 1. Termômetro Fiscal */}
           <section
-            aria-label="Termômetro Fiscal 2027"
+            aria-label={`Termômetro Fiscal ${fiscalYear}`}
             className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-4 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
             <p className="text-[13px] font-medium text-[#4B5563]">
-              Faturamento acumulado em 2027
+              Receita considerada no ano-calendário de {fiscalYear}
             </p>
 
             <p className="font-display font-extrabold text-[30px] leading-tight text-[#111827] tabular-nums tracking-tight mt-1">
@@ -186,7 +193,7 @@ export function DashboardScreen({
             </p>
 
             <p className="text-[12px] text-[#6B7280] tabular-nums mt-0.5">
-              Limite anual: R$ 55.000
+              {annualLimit == null ? 'Informe a data de abertura para calcular o limite' : `Referência legal: menos de ${formatBRL(annualLimit)}`}
             </p>
 
             {/* Barra de progresso visual com cifrão no ponto de avanço e leão no canto direito */}
@@ -248,7 +255,7 @@ export function DashboardScreen({
 
             {isExceeded && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5 tabular-nums">
-                Teto de isenção ultrapassado em {formatBRL(exceededAmount)}.
+                Referência legal atingida ou ultrapassada em {formatBRL(exceededAmount)}.
               </p>
             )}
           </section>
@@ -269,6 +276,23 @@ export function DashboardScreen({
               <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
             </span>
           </button>
+
+          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
+            <label htmlFor="activity-start-date" className="text-[11px] font-medium text-[#6B7280] mb-1">
+              Data de abertura constante no CNPJ
+            </label>
+            <input
+              id="activity-start-date"
+              type="date"
+              value={activityStartDate}
+              max={`${fiscalYear}-12-31`}
+              onChange={(event) => onActivityStartDateChange(event.target.value)}
+              className="min-h-[40px] bg-transparent text-[14px] text-[#111827] text-center focus:outline-none"
+            />
+            <p className="text-[10px] leading-relaxed text-[#6B7280] mt-1">
+              Informe a data oficial do CNPJ. Ela é necessária para calcular o limite proporcional no ano de início.
+            </p>
+          </div>
 
           {/* 3. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
           <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
