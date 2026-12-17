@@ -7,7 +7,7 @@ import { ProfessionModal } from './components/ProfessionModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { ANNUAL_FISCAL_YEAR, MONTHLY_FREE_QUOTA, STORAGE_KEYS, ServiceEntry } from './types';
 import { isSameCalendarMonth } from './utils/format';
-import { calculateAnnualConsideredRevenue, calculateNanoEntrepreneurAnnualThreshold } from './utils/fiscal';
+import { calculateAnnualConsideredRevenue, getNanoEntrepreneurAnnualLimit } from './utils/fiscal';
 
 function readStorageJSON<T>(key: string, fallback: T): T {
   try {
@@ -42,13 +42,6 @@ export default function App() {
     readStorageString(STORAGE_KEYS.PROFESSION, 'Artesão')
   );
 
-  const [activityStartDate, setActivityStartDate] = useState<string>(() => {
-    const saved = readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, '');
-    const savedYear = Number(saved.slice(0, 4));
-    // Remove o valor padrão antigo (2027-01-01) que era artificial e não informado pelo usuário.
-    return saved && savedYear <= ANNUAL_FISCAL_YEAR ? saved : '';
-  });
-
   const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
     () => readStorageString(STORAGE_KEYS.PRO_WAITLIST, 'false') === 'true'
   );
@@ -77,14 +70,6 @@ export default function App() {
     }
   }, [profession]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.ACTIVITY_START_DATE, activityStartDate);
-    } catch {
-      // Ignora erro caso armazenamento esteja indisponível
-    }
-  }, [activityStartDate]);
-
   const sortedEntries = useMemo(
     () =>
       [...entries].sort(
@@ -100,8 +85,8 @@ export default function App() {
   );
 
   const annualLimit = useMemo(
-    () => calculateNanoEntrepreneurAnnualThreshold(activityStartDate, ANNUAL_FISCAL_YEAR),
-    [activityStartDate]
+    () => getNanoEntrepreneurAnnualLimit(ANNUAL_FISCAL_YEAR),
+    []
   );
 
   const monthlyUsedCount = useMemo(() => {
@@ -167,10 +152,6 @@ export default function App() {
             totalAnnual={totalAnnual}
             fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
-            activityStartDate={activityStartDate}
-            onActivityStartDateChange={setActivityStartDate}
-            activityStartDate={activityStartDate}
-            onActivityStartDateChange={setActivityStartDate}
             profession={profession}
             onOpenProfessions={() => setIsProfessionModalOpen(true)}
             onOpenHistory={() => setIsHistoryOpen(true)}
