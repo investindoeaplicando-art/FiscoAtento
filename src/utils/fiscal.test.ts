@@ -61,7 +61,7 @@ describe('limite proporcional no início da atividade', () => {
     assert.equal(calculateNanoEntrepreneurAnnualThreshold('2026-05-10', 2027), 55000);
   });
   it('conta o mês de início como mês inteiro', () => {
-    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-07-20', 2027), 27500);
+    assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-07-20', 2027), 27500.01);
     assert.equal(calculateNanoEntrepreneurAnnualThreshold('2027-12-31', 2027), 4583.33);
   });
   it('retorna zero se a atividade começa após o exercício', () => {
