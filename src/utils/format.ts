@@ -38,6 +38,22 @@ export function formatEntryDate(isoString: string): string {
   return `${dayPart} · ${timePart}`;
 }
 
+export function isSameCalendarMonth(isoString: string, reference: Date = new Date()): boolean {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return false;
+  }
+  return (
+    date.getFullYear() === reference.getFullYear() &&
+    date.getMonth() === reference.getMonth()
+  );
+}
+
+export function getCurrentMonthLabel(reference: Date = new Date()): string {
+  const raw = reference.toLocaleDateString('pt-BR', { month: 'long' });
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 export function parseCurrencyInput(raw: string): number {
   const sanitized = raw.replace(/[^\d.,]/g, '');
   if (!sanitized) return 0;

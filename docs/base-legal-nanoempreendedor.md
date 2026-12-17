@@ -36,7 +36,7 @@ O protótipo não aplica proporcionalidade de limite automaticamente. A regra es
 
 ## Orientação do aplicativo
 
-- Os percentuais de 50%, 70% e 85% são alertas preventivos de produto, não limites ou faixas definidos em lei.
+- Os percentuais de 60% e 80% são alertas preventivos de produto, não limites ou faixas definidos em lei.
 - Atingir ou ultrapassar a referência financeira não significa, isoladamente, obrigação automática de abrir CNPJ ou constituir empresa.
 - A ocupação, os impedimentos e as demais condições precisam ser verificados.
 - O CNPJ para Pessoa Física com Atividade Econômica (PFAE), também chamado CNPJ técnico, é cadastral e não transforma a pessoa física em pessoa jurídica.

@@ -32,14 +32,3 @@ export function calculateAnnualRecordedRevenue(entries: ServiceEntry[], fiscalYe
     getEntryFiscalYear(entry.createdAt) === fiscalYear ? total + getRecordedRevenue(entry) : total, 0);
 }
 
-
-/** Faixas preventivas do aplicativo; não são limites definidos em lei. */
-export type FiscalAlertStage = 'normal' | 'attention' | 'warning' | 'critical' | 'reached';
-export function getFiscalAlertStage(percentage: number): FiscalAlertStage {
-  if (!Number.isFinite(percentage) || percentage < 0) return 'normal';
-  if (percentage >= 100) return 'reached';
-  if (percentage >= 85) return 'critical';
-  if (percentage >= 70) return 'warning';
-  if (percentage >= 50) return 'attention';
-  return 'normal';
-}
