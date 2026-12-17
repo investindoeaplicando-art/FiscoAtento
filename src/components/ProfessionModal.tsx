@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
-import { PROFESSIONS, normalizeText } from '../data/professions';
+import { filterProfessions } from '../data/professions';
 
 interface ProfessionModalProps {
   isOpen: boolean;
@@ -28,11 +28,7 @@ export function ProfessionModal({
     }
   }, [isOpen]);
 
-  const filtered = useMemo(() => {
-    const normalizedQuery = normalizeText(query);
-    if (!normalizedQuery) return PROFESSIONS;
-    return PROFESSIONS.filter((item) => normalizeText(item).includes(normalizedQuery));
-  }, [query]);
+  const filtered = useMemo(() => filterProfessions(query), [query]);
 
   if (!isOpen) return null;
 

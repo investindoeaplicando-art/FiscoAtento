@@ -39,6 +39,7 @@ export default function App() {
   });
 
   const [profession, setProfession] = useState<string>(() => {
+    if (import.meta.env.DEV) return '';
     const saved = readStorageString(STORAGE_KEYS.PROFESSION, '');
     // 'Artesão' era o valor padrão antigo, não uma escolha confirmada do usuário.
     return saved === 'Artesão' ? '' : saved;
@@ -152,14 +153,18 @@ export default function App() {
       {/* Moldura mobile-first em proporção 9:16 */}
       <div className="relative w-full h-[100dvh] sm:w-[410px] sm:h-[min(92dvh,730px)] bg-[#F8F9FA] sm:rounded-[28px] sm:border sm:border-[#E5E7EB] sm:shadow-[0_24px_60px_-15px_rgba(17,24,39,0.14)] flex flex-col overflow-hidden">
         {!onboarded ? (
-          <WelcomeScreen onStart={() => setIsProfessionModalOpen(true)} />
+          <WelcomeScreen
+            selectedProfession={profession}
+            onSelectProfession={(nextProfession) => setProfession(nextProfession)}
+            onStart={handleStartOnboarding}
+          />
         ) : (
           <DashboardScreen
             totalAnnual={totalAnnual}
             fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
-            profession={profession}
-            onOpenProfessions={() => setIsProfessionModalOpen(true)}
+            isQuotaReached={monthlyUsedCount >= MONTHLY_FREE_QUOTA}
+            onOpenQuotaModal={() => setProModalState({ open: true, reason: 'quota' })}
             onOpenHistory={() => setIsHistoryOpen(true)}
             onRegisterEntry={handleRegisterEntry}
           />
@@ -168,10 +173,7 @@ export default function App() {
         <ProfessionModal
           isOpen={isProfessionModalOpen}
           selectedProfession={profession}
-          onSelect={(nextProfession) => {
-            setProfession(nextProfession);
-            handleStartOnboarding();
-          }}
+          onSelect={(nextProfession) => setProfession(nextProfession)}
           onClose={() => setIsProfessionModalOpen(false)}
         />
 
@@ -179,6 +181,8 @@ export default function App() {
           isOpen={isHistoryOpen}
           entries={sortedEntries}
           monthlyUsedCount={monthlyUsedCount}
+          profession={profession}
+          onOpenProfessions={() => setIsProfessionModalOpen(true)}
           onClose={() => setIsHistoryOpen(false)}
           onOpenPro={() => setProModalState({ open: true, reason: 'upgrade' })}
           onRequestDelete={(entry) => setEntryToDelete(entry)}
@@ -187,6 +191,7 @@ export default function App() {
         <ProModal
           isOpen={proModalState.open}
           reason={proModalState.reason}
+          fiscalYear={ANNUAL_FISCAL_YEAR}
           waitlistJoined={waitlistJoined}
           onJoinWaitlist={handleJoinWaitlist}
           onClose={() => setProModalState((prev) => ({ ...prev, open: false }))}

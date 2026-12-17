@@ -1,4 +1,4 @@
-import { ArrowUpRight, Smartphone, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Smartphone, X } from 'lucide-react';
 import { Fragment } from 'react';
 import { getEntryFiscalYear } from '../utils/fiscal';
 import { MONTHLY_FREE_QUOTA, ServiceEntry } from '../types';
@@ -8,6 +8,8 @@ interface HistoryDrawerProps {
   isOpen: boolean;
   entries: ServiceEntry[];
   monthlyUsedCount: number;
+  profession: string;
+  onOpenProfessions: () => void;
   onClose: () => void;
   onOpenPro: () => void;
   onRequestDelete: (entry: ServiceEntry) => void;
@@ -17,6 +19,8 @@ export function HistoryDrawer({
   isOpen,
   entries,
   monthlyUsedCount,
+  profession,
+  onOpenProfessions,
   onClose,
   onOpenPro,
   onRequestDelete,
@@ -110,7 +114,37 @@ export function HistoryDrawer({
           </button>
         </section>
 
-        {/* 2. Lista de Histórico de Serviços Prestados */}
+        {/* 2. Card de Atividade Profissional */}
+        <section
+          aria-label="Atividade profissional"
+          className="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-[0_2px_10px_-4px_rgba(17,24,39,0.04)]"
+        >
+          <button
+            type="button"
+            onClick={onOpenProfessions}
+            className="w-full flex items-center justify-between gap-3 text-left group cursor-pointer"
+          >
+            <div className="min-w-0">
+              <span className="block text-[12px] font-medium text-[#6B7280]">
+                Atividade profissional
+              </span>
+              <span className="block font-display font-bold text-[16px] text-[#111827] truncate mt-0.5">
+                {profession || 'Selecionar atividade'}
+              </span>
+            </div>
+
+            <span className="flex items-center gap-1 text-[13px] font-semibold text-[#B8860B] group-hover:text-[#9A6F08] shrink-0">
+              <span>Alterar</span>
+              <ChevronRight className="w-4 h-4" />
+            </span>
+          </button>
+
+          <p className="text-[11px] leading-relaxed text-[#6B7280] mt-2.5 pt-2.5 border-t border-[#F3F4F6]">
+            A atividade escolhida ainda precisa ser conferida no catálogo oficial e nos requisitos legais. O nome da profissão, sozinho, não confirma o enquadramento.
+          </p>
+        </section>
+
+        {/* 3. Lista de Histórico de Serviços Prestados */}
         <section aria-label="Histórico de serviços prestados">
           <div className="flex items-center justify-between px-1 mb-2.5">
             <h3 className="font-display font-bold text-[14px] text-[#111827]">

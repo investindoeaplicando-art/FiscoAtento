@@ -1,8 +1,11 @@
-import { Check, Cloud, FileText, Infinity as InfinityIcon, ShieldCheck, X } from 'lucide-react';
+import { Check, Cloud, FileText, Infinity as InfinityIcon, X } from 'lucide-react';
+import { ANNUAL_FISCAL_YEAR } from '../types';
+import { Logo } from './Logo';
 
 interface ProModalProps {
   isOpen: boolean;
   reason: 'quota' | 'upgrade';
+  fiscalYear?: number;
   waitlistJoined: boolean;
   onJoinWaitlist: () => void;
   onClose: () => void;
@@ -11,6 +14,7 @@ interface ProModalProps {
 export function ProModal({
   isOpen,
   reason,
+  fiscalYear = ANNUAL_FISCAL_YEAR,
   waitlistJoined,
   onJoinWaitlist,
   onClose,
@@ -36,8 +40,8 @@ export function ProModal({
           <X className="w-5 h-5" />
         </button>
 
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#E6C252] to-[#B8860B] text-[#111827] flex items-center justify-center mx-auto mb-4 shadow-sm">
-          <ShieldCheck className="w-6 h-6" />
+        <div className="mb-3">
+          <Logo variant="shield" />
         </div>
 
         <h2
@@ -69,7 +73,7 @@ export function ProModal({
           <div className="flex items-start gap-3">
             <FileText className="w-4 h-4 text-[#B8860B] shrink-0 mt-0.5" />
             <p className="text-[13px] text-[#111827] font-medium">
-              Resumo anual organizado para prestação de contas em 2027
+              Resumo anual organizado para prestação de contas em {fiscalYear}
             </p>
           </div>
         </div>

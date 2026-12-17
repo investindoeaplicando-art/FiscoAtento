@@ -8,8 +8,8 @@ interface DashboardScreenProps {
   totalAnnual: number;
   fiscalYear: number;
   annualLimit: number | null;
-  profession: string;
-  onOpenProfessions: () => void;
+  isQuotaReached: boolean;
+  onOpenQuotaModal: () => void;
   onOpenHistory: () => void;
   onRegisterEntry: (amount: number, description: string) => boolean;
 }
@@ -20,8 +20,8 @@ export function DashboardScreen({
   totalAnnual,
   fiscalYear,
   annualLimit,
-  profession,
-  onOpenProfessions,
+  isQuotaReached,
+  onOpenQuotaModal,
   onOpenHistory,
   onRegisterEntry,
 }: DashboardScreenProps) {
@@ -63,7 +63,7 @@ export function DashboardScreen({
     if (isDescriptionExpanded) {
       el.style.height = `${fullHeight}px`;
     } else {
-      const minTwoLines = 44;
+      const minTwoLines = 40;
       const clampedHeight = Math.min(Math.max(fullHeight, minTwoLines), fiveLineLimit);
       el.style.height = `${clampedHeight}px`;
     }
@@ -135,6 +135,11 @@ export function DashboardScreen({
   }
 
   function handleSubmit() {
+    if (isQuotaReached) {
+      onOpenQuotaModal();
+      return;
+    }
+
     if (amount <= 0) {
       setFeedback({ type: 'error', message: 'Informe um valor maior que R$ 0,00.' });
       amountInputRef.current?.focus();
@@ -176,18 +181,18 @@ export function DashboardScreen({
       </header>
 
       {/* Corpo rigorosamente centralizado */}
-      <main className="flex-1 overflow-y-auto mobile-scroll px-5 pt-4 pb-6 flex flex-col items-center justify-between gap-3.5">
-        <div className="w-full flex flex-col items-center gap-3.5">
+      <main className="flex-1 overflow-y-auto mobile-scroll px-4 pt-3 pb-4 flex flex-col items-center justify-between gap-2.5">
+        <div className="w-full flex flex-col items-center gap-2.5">
           {/* 1. Termômetro Fiscal */}
           <section
             aria-label={`Termômetro Fiscal ${fiscalYear}`}
-            className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-4 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
+            className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-3 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
             <p className="text-[13px] font-medium text-[#4B5563]">
               Recebimentos registrados em {fiscalYear}
             </p>
 
-            <p className="font-display font-extrabold text-[30px] leading-tight text-[#111827] tabular-nums tracking-tight mt-1">
+            <p className="font-display font-extrabold text-[28px] leading-tight text-[#111827] tabular-nums tracking-tight mt-0.5">
               {formatBRL(totalAnnual)}
             </p>
 
@@ -196,7 +201,7 @@ export function DashboardScreen({
             </p>
 
             {/* Barra de progresso visual com cifrão no ponto de avanço e leão no canto direito */}
-            <div className="relative flex items-center mt-2 mb-1 min-h-[54px] pl-3 pr-[56px]">
+            <div className="relative flex items-center mt-1.5 mb-0.5 min-h-[48px] pl-3 pr-[54px]">
               <div
                 className="relative w-full h-3 bg-[#F3F4F6] rounded-full"
                 role="progressbar"
@@ -302,35 +307,15 @@ export function DashboardScreen({
             )}
           </section>
 
-          {/* 2. Seletor de Atividade Profissional */}
-          <button
-            type="button"
-            onClick={onOpenProfessions}
-            className="w-full bg-white border border-[#E2E5EA] hover:border-[#D4AF37] rounded-2xl px-4 py-2.5 min-h-[54px] shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center justify-center text-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
-          >
-            <span className="text-[11px] font-medium text-[#6B7280]">
-              Atividade profissional
-            </span>
-            <span className="flex items-center justify-center gap-1.5 mt-0.5 max-w-full">
-              <span className="font-display font-semibold text-[15px] text-[#111827] truncate">
-                {profession}
-              </span>
-              <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
-            </span>
-          </button>
-          <p className="w-full px-2 -mt-2 text-center text-[10px] leading-relaxed text-[#6B7280]">
-            A atividade escolhida ainda precisa ser conferida no catálogo oficial e nos requisitos legais. O nome da profissão, sozinho, não confirma o enquadramento.
-          </p>
-
-          {/* 3. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
-          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
+          {/* 2. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
+          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
             <label
               htmlFor="amount-input"
-              className="text-[11px] font-medium text-[#6B7280] mb-1"
+              className="text-[11px] font-medium text-[#6B7280] mb-0.5"
             >
               Valor recebido
             </label>
-            <p className="mb-1 text-[10px] leading-relaxed text-[#6B7280]">
+            <p className="mb-1 text-[10px] leading-snug text-[#6B7280]">
               Informe somente o que recebeu pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.
             </p>
 
@@ -377,11 +362,11 @@ export function DashboardScreen({
             </div>
           </div>
 
-          {/* 4. Campo Descrição do Serviço (opcional) com máximo 5 linhas por padrão */}
-          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-2.5 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
+          {/* 3. Campo Descrição do Serviço (opcional) com máximo 5 linhas por padrão */}
+          <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-2 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
             <label
               htmlFor="description-input"
-              className="text-[11px] font-medium text-[#6B7280] mb-1"
+              className="text-[11px] font-medium text-[#6B7280] mb-0.5"
             >
               Descrição do serviço (opcional)
             </label>
@@ -402,7 +387,7 @@ export function DashboardScreen({
               <button
                 type="button"
                 onClick={() => setIsDescriptionExpanded((prev) => !prev)}
-                className="mt-1.5 pt-1.5 border-t border-[#F3F4F6] w-full flex items-center justify-center gap-1 text-[12px] font-semibold text-[#B8860B] hover:text-[#9A6F08] transition-colors cursor-pointer min-h-[32px]"
+                className="mt-1 pt-1 border-t border-[#F3F4F6] w-full flex items-center justify-center gap-1 text-[12px] font-semibold text-[#B8860B] hover:text-[#9A6F08] transition-colors cursor-pointer min-h-[32px]"
               >
                 {isDescriptionExpanded ? (
                   <>
@@ -420,8 +405,8 @@ export function DashboardScreen({
           </div>
         </div>
 
-        {/* 5. Botão de Ação + feedback visual rápido */}
-        <div className="w-full flex flex-col items-center gap-2 pb-2">
+        {/* 4. Botão de Ação + feedback visual rápido */}
+        <div className="w-full flex flex-col items-center gap-1.5 pb-1">
           {feedback && (
             <div
               role="status"
@@ -437,12 +422,18 @@ export function DashboardScreen({
           <button
             type="button"
             onClick={handleSubmit}
-            className="btn-gold relative overflow-hidden w-full min-h-[54px] px-5 py-3.5 rounded-2xl flex items-center justify-center font-display font-bold text-[16px] text-[#111827] tracking-[-0.01em] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
+            className={`relative overflow-hidden w-full min-h-[54px] px-5 py-3.5 rounded-2xl flex items-center justify-center font-display font-bold text-[16px] tracking-[-0.01em] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isQuotaReached
+                ? 'bg-[#D1D5DB] border border-[#C4C9D1] text-[#4B5563] shadow-[0_6px_16px_-4px_rgba(17,24,39,0.16)] hover:bg-[#C6CBD3] active:scale-[0.985] transition-colors focus-visible:outline-[#6B7280]'
+                : 'btn-gold text-[#111827] focus-visible:outline-[#B8860B]'
+            }`}
           >
-            <span
-              aria-hidden="true"
-              className="shimmer-beam pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-white/60 to-transparent"
-            />
+            {!isQuotaReached && (
+              <span
+                aria-hidden="true"
+                className="shimmer-beam pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-white/60 to-transparent"
+              />
+            )}
             <span className="relative z-10 whitespace-nowrap tabular-nums">
               + Registrar {formatBRL(amount)}
             </span>

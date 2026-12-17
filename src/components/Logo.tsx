@@ -3,7 +3,7 @@ import { useState } from 'react';
 const LOGO_SRC = '/assets/aistudio/1797447268-pisay_5f357b3e.png';
 
 interface LogoProps {
-  variant: 'hero' | 'compact';
+  variant: 'hero' | 'compact' | 'shield';
 }
 
 function FallbackShieldSvg({ className }: { className?: string }) {
@@ -37,6 +37,24 @@ function FallbackShieldSvg({ className }: { className?: string }) {
 
 export function Logo({ variant }: LogoProps) {
   const [imgError, setImgError] = useState(false);
+
+  if (variant === 'shield') {
+    return (
+      <div className="w-16 h-16 overflow-hidden flex items-start justify-center mx-auto select-none">
+        {imgError ? (
+          <FallbackShieldSvg className="w-14 h-16" />
+        ) : (
+          <img
+            src={LOGO_SRC}
+            alt="Escudo Fisco Atento"
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className="w-16 h-[78px] max-w-none object-cover object-top mix-blend-multiply"
+          />
+        )}
+      </div>
+    );
+  }
 
   if (variant === 'compact') {
     return (

@@ -68,10 +68,40 @@
   animation: gold-shimmer 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+@keyframes field-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-7px);
+  }
+  32% {
+    transform: translateX(6px);
+  }
+  48% {
+    transform: translateX(-5px);
+  }
+  64% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+.animate-field-shake {
+  animation: field-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shimmer-beam {
     animation: none;
     display: none;
+  }
+
+  .animate-field-shake {
+    animation: none;
   }
 }
 
