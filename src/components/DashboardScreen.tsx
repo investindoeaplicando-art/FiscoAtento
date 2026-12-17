@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
 import { getFiscalAlertStage } from '../utils/fiscal';
-import { getProfessionReview, getProfessionReviewLabel } from '../data/professionCatalog';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
@@ -12,6 +11,7 @@ interface DashboardScreenProps {
   fiscalYear: number;
   annualLimit: number | null;
   onOpenHistory: () => void;
+  onOpenAssessment: () => void;
   onRegisterEntry: (amount: number, description: string) => boolean;
 }
 
@@ -23,6 +23,7 @@ export function DashboardScreen({
   fiscalYear,
   annualLimit,
   onOpenHistory,
+  onOpenAssessment,
   onRegisterEntry,
 }: DashboardScreenProps) {
   const [amount, setAmount] = useState<number>(0);
@@ -85,7 +86,6 @@ export function DashboardScreen({
   const freeMargin = annualLimit == null ? 0 : Math.max(0, annualLimit - totalAnnual);
   const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
-  const professionReview = getProfessionReview(profession);
   const alertStage = getFiscalAlertStage(totalAnnual, annualLimit);
   const isExceeded = alertStage === 'exceeded';
   const isWarning = alertStage === 'warning';
@@ -262,22 +262,11 @@ export function DashboardScreen({
               </p>
             )}
 
-            {(isHighAlert || isExceeded) && (
-              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left">
-                <p className="text-[13px] font-bold text-amber-900">Orientação sobre sua atividade</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-amber-900">{getProfessionReviewLabel(professionReview.status)}.</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-amber-900">{professionReview.note}</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-amber-900">A ocupação é apenas um dos requisitos. O Fisco Atento também precisa verificar as demais condições antes de orientar sobre o enquadramento.</p>
-                <a
-                  href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica/cnpj_para_pessoas_fisicas_guia_perguntas_respostas_1.2.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 inline-flex min-h-[36px] items-center text-[12px] font-bold text-amber-950 underline underline-offset-2"
-                >
-                  Ver guia oficial da Receita Federal
-                </a>
-              </div>
-            )}
+            <div className="mt-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 text-left">
+              <p className="text-[13px] font-bold text-[#111827]">Vamos conferir sua situação</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#4B5563]">Responda algumas perguntas simples. O Fisco Atento vai usar suas respostas e os recebimentos registrados para orientar você.</p>
+              <button type="button" onClick={onOpenAssessment} className="mt-2 min-h-[42px] w-full rounded-xl bg-[#D4AF37] px-4 text-[13px] font-bold text-[#111827]">Verificar minha situação</button>
+            </div>
 
             {isHighAlert && !isExceeded && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5">Alerta importante: você já utilizou 85% da referência anual. Procure orientação antes de tomar decisões sobre sua atividade.</p>
