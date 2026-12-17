@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
+import { getFiscalAlertStage } from '../utils/fiscal';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
@@ -81,15 +82,17 @@ export function DashboardScreen({
   const freeMargin = annualLimit == null ? 0 : Math.max(0, annualLimit - totalAnnual);
   const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
-  const isExceeded = annualLimit != null && totalAnnual >= annualLimit;
-  const isWarning = annualLimit != null && rawPercent >= 60 && rawPercent < 80;
-  const isCritical = annualLimit != null && rawPercent >= 80 && !isExceeded;
+  const alertStage = getFiscalAlertStage(rawPercent);
+  const isExceeded = annualLimit != null && alertStage === 'reached';
+  const isAttention = annualLimit != null && alertStage === 'attention';
+  const isWarning = annualLimit != null && alertStage === 'warning';
+  const isCritical = annualLimit != null && alertStage === 'critical';
 
   const progressBarClass = isExceeded
     ? 'bg-red-600'
     : isCritical
       ? 'bg-red-500'
-      : isWarning
+      : isWarning || isAttention
         ? 'bg-amber-500'
         : 'bg-gradient-to-r from-[#E6C252] via-[#D4AF37] to-[#B8860B]';
 
@@ -131,7 +134,7 @@ export function DashboardScreen({
   }
 
   function handleSubmit() {
-if (amount <= 0) {
+    if (amount <= 0) {
       setFeedback({ type: 'error', message: 'Informe um valor maior que R$ 0,00.' });
       amountInputRef.current?.focus();
       return;
@@ -242,15 +245,21 @@ if (amount <= 0) {
               <span>Margem livre: {formatBRL(freeMargin)}</span>
             </p>
 
-            {isWarning && (
+            {isAttention && (
               <p className="text-[12px] font-semibold text-amber-700 mt-1.5">
-                Atenção preventiva: você já utilizou 60% da referência anual. Acompanhe seus próximos recebimentos.
+                Atenção preventiva: você já utilizou 50% da referência anual. Acompanhe seus recebimentos.
+              </p>
+            )}
+
+            {isWarning && (
+              <p className="text-[12px] font-semibold text-amber-800 mt-1.5">
+                Alerta: você já utilizou 70% da referência anual. Confira as condições aplicáveis à sua atividade.
               </p>
             )}
 
             {isCritical && (
               <p className="text-[12px] font-semibold text-red-600 mt-1.5">
-                Alerta: você já utilizou 80% da referência. Consulte as orientações da sua atividade antes de continuar.
+                Atenção importante: você já utilizou 85% da referência anual. Procure orientação antes de tomar decisões.
               </p>
             )}
 

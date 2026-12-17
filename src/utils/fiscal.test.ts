@@ -4,6 +4,7 @@ import {
   calculateAnnualRecordedRevenue,
   getRecordedRevenue,
   getNanoEntrepreneurAnnualLimit,
+  getFiscalAlertStage,
 } from './fiscal';
 import { ServiceEntry } from '../types';
 
@@ -51,3 +52,20 @@ describe('limites legais cadastrados', () => {
   });
 });
 
+
+describe('estágios de alerta preventivo', () => {
+  it('aplica três avisos progressivos antes de atingir a referência', () => {
+    assert.equal(getFiscalAlertStage(49.9), 'normal');
+    assert.equal(getFiscalAlertStage(50), 'attention');
+    assert.equal(getFiscalAlertStage(69.9), 'attention');
+    assert.equal(getFiscalAlertStage(70), 'warning');
+    assert.equal(getFiscalAlertStage(84.9), 'warning');
+    assert.equal(getFiscalAlertStage(85), 'critical');
+    assert.equal(getFiscalAlertStage(99.9), 'critical');
+    assert.equal(getFiscalAlertStage(100), 'reached');
+  });
+  it('trata percentuais inválidos ou negativos como normais', () => {
+    assert.equal(getFiscalAlertStage(-1), 'normal');
+    assert.equal(getFiscalAlertStage(Number.NaN), 'normal');
+  });
+});

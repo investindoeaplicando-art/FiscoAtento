@@ -23,7 +23,7 @@ export function HistoryDrawer({
 }: HistoryDrawerProps) {
   if (!isOpen) return null;
 
-const entriesByYear = entries.reduce<Record<string, ServiceEntry[]>>((groups, entry) => {
+  const entriesByYear = entries.reduce<Record<string, ServiceEntry[]>>((groups, entry) => {
     const year = getEntryFiscalYear(entry.createdAt);
     const key = year == null ? 'Data não identificada' : String(year);
     (groups[key] ??= []).push(entry);
