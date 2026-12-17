@@ -327,6 +327,9 @@ export function DashboardScreen({
             >
               Valor recebido
             </label>
+            <p className="mb-1 text-[10px] leading-relaxed text-[#6B7280]">
+              Informe somente o que recebeu pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.
+            </p>
 
             <div className="w-full flex items-center justify-between gap-2">
               <button
