@@ -1,4 +1,5 @@
 import { ArrowUpRight, Smartphone, X } from 'lucide-react';
+import { Fragment } from 'react';
 import { MONTHLY_FREE_QUOTA, ServiceEntry } from '../types';
 import { formatBRL, formatEntryDate, getCurrentMonthLabel } from '../utils/format';
 
