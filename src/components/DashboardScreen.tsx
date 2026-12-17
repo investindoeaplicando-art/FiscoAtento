@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
+import { getFiscalAlertStage } from '../utils/fiscal';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
@@ -81,10 +82,11 @@ export function DashboardScreen({
   const freeMargin = annualLimit == null ? 0 : Math.max(0, annualLimit - totalAnnual);
   const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
-  const isExceeded = annualLimit != null && totalAnnual >= annualLimit;
-  const isWarning = annualLimit != null && rawPercent >= 50 && rawPercent < 70;
-  const isCritical = annualLimit != null && rawPercent >= 70 && rawPercent < 85;
-  const isHighAlert = annualLimit != null && rawPercent >= 85 && !isExceeded;
+  const alertStage = getFiscalAlertStage(totalAnnual, annualLimit);
+  const isExceeded = alertStage === 'exceeded';
+  const isWarning = alertStage === 'warning';
+  const isCritical = alertStage === 'critical';
+  const isHighAlert = alertStage === 'high';
 
   const progressBarClass = isExceeded
     ? 'bg-red-600'
