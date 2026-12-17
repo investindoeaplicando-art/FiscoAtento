@@ -77,7 +77,7 @@ export function ProModal({
         {waitlistJoined ? (
           <div className="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center gap-2 text-[14px] font-semibold">
             <Check className="w-4 h-4 shrink-0" />
-            <span>Interesse registrado no Plano Pro</span>
+            <span>Interesse salvo neste aparelho</span>
           </div>
         ) : (
           <button
@@ -85,8 +85,11 @@ export function ProModal({
             onClick={onJoinWaitlist}
             className="btn-gold relative overflow-hidden w-full min-h-[50px] px-5 py-3 rounded-2xl font-display font-bold text-[15px] text-[#111827] cursor-pointer"
           >
-            Quero conhecer o Plano Pro
+            Salvar meu interesse no Plano Pro
           </button>
+          <p className="text-[11px] leading-relaxed text-[#6B7280] mt-2">
+            Este registro fica somente neste aparelho. Nenhum contato é enviado.
+          </p>
         )}
 
         <button
