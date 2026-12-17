@@ -1,4 +1,4 @@
-import { ServiceEntry } from '../types';
+import { ANNUAL_LIMIT, MEI_STARTUP_MONTHLY_LIMIT, ServiceEntry } from '../types';
 
 const TRANSPORT_ACTIVITIES = new Set([
   'motorista de aplicativo',
@@ -48,14 +48,14 @@ export function calculateNanoEntrepreneurAnnualThreshold(
 ): number {
   const [year, month] = activityStartDate.split('-').map(Number);
   if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
-    return 55000;
+    return ANNUAL_LIMIT;
   }
 
-  if (year < fiscalYear) return 55000;
+  if (year < fiscalYear) return ANNUAL_LIMIT;
   if (year > fiscalYear) return 0;
 
   const monthsInActivityYear = 13 - month;
-  if (monthsInActivityYear >= 12) return 55000;
+  if (monthsInActivityYear >= 12) return ANNUAL_LIMIT;
 
-  return Math.round(9166.67 * monthsInActivityYear * 0.5 * 100) / 100;
+  return Math.round(MEI_STARTUP_MONTHLY_LIMIT * monthsInActivityYear * 0.5 * 100) / 100;
 }

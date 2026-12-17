@@ -43,7 +43,7 @@ export default function App() {
   );
 
   const [activityStartDate, setActivityStartDate] = useState<string>(() =>
-    readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, `${ANNUAL_FISCAL_YEAR}-01-01')
+    readStorageString(STORAGE_KEYS.ACTIVITY_START_DATE, `${ANNUAL_FISCAL_YEAR}-01-01`)
   );
 
   const [waitlistJoined, setWaitlistJoined] = useState<boolean>(
