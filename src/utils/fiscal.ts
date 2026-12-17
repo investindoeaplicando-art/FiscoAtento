@@ -16,7 +16,7 @@ export function getNanoEntrepreneurAnnualLimit(fiscalYear: number): number | nul
 // A receita é registrada integralmente por padrão. A regra especial de 25%
 // só pode ser aplicada após a ocupação e a natureza do serviço serem
 // confirmadas por classificação oficial; o nome livre da profissão não basta.
-export function getConsideredRevenue(entry: ServiceEntry): number {
+export function getRecordedRevenue(entry: ServiceEntry): number {
   const amount = Number(entry.amount);
   if (!Number.isFinite(amount) || amount <= 0) return 0;
   return Math.round(amount * 100) / 100;
@@ -27,8 +27,8 @@ export function getEntryFiscalYear(createdAt: string): number | null {
   return Number.isNaN(date.getTime()) ? null : date.getFullYear();
 }
 
-export function calculateAnnualConsideredRevenue(entries: ServiceEntry[], fiscalYear: number): number {
+export function calculateAnnualRecordedRevenue(entries: ServiceEntry[], fiscalYear: number): number {
   return entries.reduce((total, entry) =>
-    getEntryFiscalYear(entry.createdAt) === fiscalYear ? total + getConsideredRevenue(entry) : total, 0);
+    getEntryFiscalYear(entry.createdAt) === fiscalYear ? total + getRecordedRevenue(entry) : total, 0);
 }
 
