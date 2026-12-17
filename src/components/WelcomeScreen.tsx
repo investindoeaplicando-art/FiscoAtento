@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { PROFESSIONS, filterProfessions } from '../data/professions';
-import { getProfessionReview, getProfessionReviewLabel } from '../data/professionCatalog';
 import { Logo } from './Logo';
 
 interface WelcomeScreenProps {
@@ -262,12 +261,6 @@ export function WelcomeScreen({
             </p>
           )}
         </div>
-
-        {!isSearchActive && selectedProfession && (
-          <p className="text-[11px] leading-relaxed text-center text-[#4B5563] px-1">
-            {getProfessionReviewLabel(getProfessionReview(selectedProfession).status)}. O aplicativo continuará a análise depois da seleção.
-          </p>
-        )}
 
         {/* Botão principal e aviso discreto (exibidos quando a lista de busca está fechada) */}
         {!isSearchActive && (
