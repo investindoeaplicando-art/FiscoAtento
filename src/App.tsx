@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardScreen } from './components/DashboardScreen';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
+import { EntryEditModal } from './components/EntryEditModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { ProfessionModal } from './components/ProfessionModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
@@ -45,6 +46,7 @@ export default function App() {
   const [isProfessionModalOpen, setIsProfessionModalOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<ServiceEntry | null>(null);
+  const [entryToEdit, setEntryToEdit] = useState<ServiceEntry | null>(null);
 
   useEffect(() => {
     if (onboarded && !profession) setIsProfessionModalOpen(true);
@@ -112,6 +114,12 @@ export default function App() {
     return true;
   }
 
+  function handleSaveEditedEntry(amount: number, description: string) {
+    if (!entryToEdit) return;
+    setEntries((prev) => prev.map((item) => item.id === entryToEdit.id ? { ...item, amount, description } : item));
+    setEntryToEdit(null);
+  }
+
   function handleConfirmDelete() {
     if (!entryToDelete) return;
     setEntries((prev) => prev.filter((item) => item.id !== entryToDelete.id));
@@ -152,7 +160,10 @@ export default function App() {
           onOpenProfessions={() => setIsProfessionModalOpen(true)}
           onClose={() => setIsHistoryOpen(false)}
           onRequestDelete={(entry) => setEntryToDelete(entry)}
+          onRequestEdit={(entry) => setEntryToEdit(entry)}
         />
+
+        <EntryEditModal entry={entryToEdit} onCancel={() => setEntryToEdit(null)} onSave={handleSaveEditedEntry} />
 
         <DeleteConfirmModal
           entry={entryToDelete}
