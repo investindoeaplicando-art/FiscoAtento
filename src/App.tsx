@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardScreen } from './components/DashboardScreen';
+import { EligibilityAssessmentModal } from './components/EligibilityAssessmentModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { EntryEditModal } from './components/EntryEditModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
@@ -45,6 +46,7 @@ export default function App() {
 
   const [isProfessionModalOpen, setIsProfessionModalOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isAssessmentOpen, setIsAssessmentOpen] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<ServiceEntry | null>(null);
   const [entryToEdit, setEntryToEdit] = useState<ServiceEntry | null>(null);
 
@@ -143,9 +145,19 @@ export default function App() {
             fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
             onOpenHistory={() => setIsHistoryOpen(true)}
+            onOpenAssessment={() => setIsAssessmentOpen(true)}
             onRegisterEntry={handleRegisterEntry}
           />
         )}
+
+        <EligibilityAssessmentModal
+          isOpen={isAssessmentOpen}
+          onClose={() => setIsAssessmentOpen(false)}
+          profession={profession}
+          annualRevenue={totalAnnual}
+          annualLimit={annualLimit}
+          fiscalYear={ANNUAL_FISCAL_YEAR}
+        />
 
         <ProfessionModal
           isOpen={isProfessionModalOpen}
