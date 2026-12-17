@@ -27,7 +27,7 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         </h1>
 
         <p className="text-[15px] leading-[1.55] text-[#4B5563] max-w-[300px]">
-          Acompanhe sua receita considerada em 2027 e fique atento à referência legal de R$ 55.000/ano.
+          Registre seus recebimentos, acompanhe sua atividade e receba alertas para se antecipar a possíveis obrigações fiscais.
         </p>
       </div>
 
