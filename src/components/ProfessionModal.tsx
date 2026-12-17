@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import { filterProfessions } from '../data/professions';
-import { getProfessionReview, getProfessionReviewLabel } from '../data/professionCatalog';
 
 interface ProfessionModalProps {
   isOpen: boolean;
@@ -144,7 +143,7 @@ export function ProfessionModal({
                       : 'text-[#111827] hover:bg-[#F8F9FA]'
                   }`}
                 >
-                  <span className="min-w-0 flex-1"><span className="block text-[15px]">{item}</span><span className={`block text-[10px] mt-0.5 ${getProfessionReview(item).status === "listed" ? "text-emerald-700" : getProfessionReview(item).status === "needs_detail" ? "text-amber-700" : "text-[#6B7280]"}`}>{getProfessionReviewLabel(getProfessionReview(item).status)}</span></span>
+                  <span className="text-[15px]">{item}</span>
                   {isSelected && <Check className="w-4 h-4 text-[#B8860B] shrink-0" />}
                 </button>
               );
