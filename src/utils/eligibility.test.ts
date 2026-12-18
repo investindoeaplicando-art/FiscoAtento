@@ -59,3 +59,14 @@ test('não conclui se faltarem respostas ou referência legal', () => {
   assert.equal(assessNanoEligibility({ ...base, optedMei: null }).code, 'missing_data');
   assert.equal(assessNanoEligibility({ ...base, annualLimit: null }).code, 'missing_data');
 });
+
+test('aplica 25% apenas à atividade de transporte/entrega e mantém outras receitas integrais', () => {
+  const result = assessNanoEligibility({
+    ...base,
+    annualRevenue: 100000,
+    otherRecordedRevenue: 10000,
+    revenueFactor: 0.25,
+  });
+  assert.equal(result.assessedRevenue, 35000);
+  assert.equal(result.code, 'nano_eligible');
+});
