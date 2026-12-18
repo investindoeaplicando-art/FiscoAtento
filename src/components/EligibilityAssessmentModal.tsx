@@ -7,6 +7,7 @@ type Answers = {
   participatesInCompany: Answer;
   multipleEstablishments: Answer;
   assignsLabor: Answer;
+  tooManyEmployees: Answer;
 };
 
 const STORAGE_KEY = 'fisco_atento_assessment_answers';
@@ -36,6 +37,11 @@ const QUESTIONS: {
     title: 'Você coloca trabalhadores à disposição de uma empresa para prestar serviços contínuos?',
     help: 'Isso pode ocorrer quando uma empresa mantém trabalhadores à disposição dela, nas próprias dependências ou nas de terceiros.',
   },
+  {
+    key: 'tooManyEmployees',
+    title: 'Você contrata mais empregados do que o permitido para o ano de referência?',
+    help: 'O limite de empregados permitido ao MEI muda conforme o ano. Se não tiver empregados, responda Não.',
+  },
 ];
 
 function readAnswers(): Answers {
@@ -44,6 +50,7 @@ function readAnswers(): Answers {
     participatesInCompany: null,
     multipleEstablishments: null,
     assignsLabor: null,
+    tooManyEmployees: null,
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -94,7 +101,8 @@ export function EligibilityAssessmentModal({
   const hasPotentialBlocker = answers.optedMei === true
     || answers.participatesInCompany === true
     || answers.multipleEstablishments === true
-    || answers.assignsLabor === true;
+    || answers.assignsLabor === true
+    || answers.tooManyEmployees === true;
   const currentQuestion = QUESTIONS[Math.min(step, QUESTIONS.length - 1)];
   const currentAnswer = answers[currentQuestion.key];
 
@@ -108,6 +116,7 @@ export function EligibilityAssessmentModal({
       participatesInCompany: null,
       multipleEstablishments: null,
       assignsLabor: null,
+      tooManyEmployees: null,
     };
     setAnswers(empty);
     setStep(0);
@@ -142,7 +151,7 @@ export function EligibilityAssessmentModal({
             <div className="h-2 rounded-full bg-[#E5E7EB] overflow-hidden mb-5">
               <div className="h-full bg-[#B8860B] transition-all" style={{ width: `${(answeredCount / QUESTIONS.length) * 100}%` }} />
             </div>
-            <h3 className="font-display text-[18px] leading-snug font-bold text-[#111827]">{currentQuestion.title}</h3>
+            <h3 className="font-display text-[18px] leading-snug font-bold text-[#111827]">{currentQuestion.key === 'tooManyEmployees' ? (fiscalYear >= 2027 ? 'Você contrata mais de dois empregados?' : 'Você contrata mais de um empregado?') : currentQuestion.title}</h3>
             <p className="text-[13px] leading-relaxed text-[#6B7280] mt-2 mb-5">{currentQuestion.help}</p>
             <div className="grid grid-cols-2 gap-3">
               <button type="button" onClick={() => answer(true)} className={`min-h-[54px] rounded-xl border font-bold ${currentAnswer === true ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}>Sim</button>
@@ -167,7 +176,7 @@ export function EligibilityAssessmentModal({
                   : 'Suas respostas não indicaram esses impedimentos iniciais. Ainda precisamos confirmar a ocupação oficial e a receita bruta considerada pela legislação.'}
               </p>
             </div>
-            <p className="text-[12px] leading-relaxed text-[#6B7280]">Esta é uma análise inicial, não uma confirmação definitiva. O aplicativo não substitui a validação dos dados e das regras legais aplicáveis ao seu caso.</p>
+            <p className="text-[12px] leading-relaxed text-[#6B7280]">Esta é uma análise inicial, não uma confirmação definitiva. O aplicativo ainda precisa conferir a atividade no Anexo XI e considerar toda a receita bruta da atividade, inclusive valores que não tenham sido registrados aqui. Esta etapa também não determina, sozinha, se existe obrigação de inscrição no CNPJ técnico.</p>
             <div className="flex gap-2">
               <button type="button" onClick={reset} className="flex-1 min-h-[46px] rounded-xl border border-[#D1D5DB] text-[13px] font-semibold text-[#374151]">Revisar respostas</button>
               <button type="button" onClick={onClose} className="flex-1 min-h-[46px] rounded-xl bg-[#D4AF37] text-[13px] font-bold text-[#111827]">Concluir</button>
