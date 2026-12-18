@@ -14,6 +14,8 @@ export interface EligibilityInput {
   activityStatus: ProfessionReviewStatus;
   annualRevenue: number;
   otherActivityRevenue?: number | null;
+  otherRecordedRevenue?: number;
+  revenueFactor?: 1 | 0.25;
   annualLimit: number | null;
   hasOtherActivity?: boolean | null;
 }
@@ -28,7 +30,9 @@ export interface EligibilityResult {
 
 export function assessNanoEligibility(input: EligibilityInput): EligibilityResult {
   const otherRevenue = input.otherActivityRevenue ?? 0;
-  const assessedRevenue = Math.max(0, input.annualRevenue) + Math.max(0, otherRevenue);
+  const assessedRevenue = Math.max(0, input.annualRevenue) * (input.revenueFactor ?? 1)
+    + Math.max(0, input.otherRecordedRevenue ?? 0)
+    + Math.max(0, otherRevenue);
 
   const result = (
     code: EligibilityResultCode,
