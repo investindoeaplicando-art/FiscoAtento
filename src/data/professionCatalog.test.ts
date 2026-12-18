@@ -76,3 +76,10 @@ test('reconhece ocupações específicas depois de perguntar o tipo de serviço'
   assert.equal(getProfessionReview('Churrasqueiro ambulante').status, 'listed');
   assert.equal(getProfessionReview('Churrasqueiro em domicílio').status, 'listed');
 });
+
+test('reconhece os materiais artesanais específicos previstos no Anexo XI', () => {
+  assert.equal(getProfessionReview('Artesão em papel').status, 'listed');
+  assert.equal(getProfessionReview('Artesão em plástico').status, 'listed');
+  assert.equal(getProfessionReview('Artesão em metais preciosos').status, 'listed');
+  assert.equal(getProfessionReview('Artesão têxtil').status, 'listed');
+});
