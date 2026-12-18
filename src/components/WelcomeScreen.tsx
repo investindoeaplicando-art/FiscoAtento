@@ -306,7 +306,7 @@ export function WelcomeScreen({
               )}
               <div>
                 <a
-                  href="https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961"
+                  href="https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=59531"
                   target="_blank"
                   rel="noreferrer"
                   className="mt-3 inline-block text-[18px] font-semibold text-[#8A6500] underline underline-offset-2"
