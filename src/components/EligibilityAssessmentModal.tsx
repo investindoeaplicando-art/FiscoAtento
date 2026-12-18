@@ -279,11 +279,9 @@ export function EligibilityAssessmentModal({
 
   const resultTone = result.code === 'nano_eligible'
     ? 'border-green-200 bg-green-50'
-    : result.code === 'pfae_required'
-      ? 'border-red-200 bg-red-50'
-      : result.code === 'mei_already'
-        ? 'border-blue-200 bg-blue-50'
-        : 'border-amber-200 bg-amber-50';
+    : result.code === 'mei_already'
+      ? 'border-blue-200 bg-blue-50'
+      : 'border-amber-200 bg-amber-50';
 
   const formatBRL = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const totalQuestions = questions.length;
@@ -311,9 +309,9 @@ export function EligibilityAssessmentModal({
           <div className="mb-4 rounded-xl bg-[#F8F9FA] p-3">
             <p className="text-[14px] text-[#6B7280]">Atividade informada</p>
             <p className="text-[16px] font-semibold text-[#111827]">{selectedProfession || 'Não informada'}</p>
-            <p className="mt-1 text-[13px] text-[#6B7280]">Receita registrada nesta atividade em {fiscalYear}: {formatBRL(annualRevenue)}</p>
-            {otherRecordedRevenue > 0 && <p className="text-[13px] text-[#6B7280]">Outras atividades registradas: {formatBRL(otherRecordedRevenue)}</p>}
-            {annualLimit !== null && <p className="text-[13px] text-[#6B7280]">Referência do nanoempreendedor: menos de {formatBRL(annualLimit)}</p>}
+            <p className="mt-1 text-[13px] text-[#6B7280]">Recebido nesta atividade em {fiscalYear}: {formatBRL(annualRevenue)}</p>
+            {otherRecordedRevenue > 0 && <p className="text-[13px] text-[#6B7280]">Recebido em outros trabalhos: {formatBRL(otherRecordedRevenue)}</p>}
+            {annualLimit !== null && <p className="text-[13px] text-[#6B7280]">Limite de referência deste ano: {formatBRL(annualLimit)}</p>}
           </div>
 
           {!showResult && currentQuestion ? (
@@ -380,22 +378,13 @@ export function EligibilityAssessmentModal({
                 <p className="mt-2 text-[15px] leading-relaxed text-[#374151]">{result.message}</p>
                 {result.code !== 'mei_already' && result.code !== 'activity_review_required' && result.code !== 'missing_data' && (
                   <div className="mt-3 border-t border-black/10 pt-3">
-                    <p className="text-[14px] text-[#374151]">Receita total considerada: <strong>{formatBRL(result.assessedRevenue)}</strong></p>
+                    <p className="text-[14px] text-[#374151]">Total considerado: <strong>{formatBRL(result.assessedRevenue)}</strong></p>
                     {annualLimit !== null && <p className="text-[14px] text-[#374151]">Referência anual: <strong>{formatBRL(annualLimit)}</strong></p>}
-                    {result.code === 'pfae_required' && <p className="mt-2 text-[13px] text-[#6B7280]">A obrigação de inscrição para contribuintes de IBS/CBS começa em 1º de janeiro de 2027.</p>}
                   </div>
                 )}
               </div>
-              <div className="rounded-xl bg-[#F8F9FA] p-3">
-                <p className="text-[14px] font-semibold text-[#111827]">O que foi considerado</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#4B5563]">
-                  <li>Atividade: {selectedProfession}.</li>
-                  <li>Receita registrada no aplicativo, incluindo outras atividades, e eventual ajuste legal de 25% para transporte de passageiros ou entrega de bens.</li>
-                  <li>Regras sobre MEI, participação em empresa e quantidade de estabelecimentos.</li>
-                </ul>
-              </div>
               <p className="text-[13px] leading-relaxed text-[#6B7280]">
-                A orientação considera as informações fornecidas e a legislação cadastrada no aplicativo. Obrigações municipais, estaduais, previdenciárias e de Imposto de Renda podem existir separadamente.
+                Esta é uma orientação inicial com base nas respostas e nos valores informados. Se sua situação mudar, faça uma nova conferência.
               </p>
             </div>
           )}
