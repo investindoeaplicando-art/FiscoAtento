@@ -177,7 +177,6 @@ export default function App() {
         <HistoryDrawer
           isOpen={isHistoryOpen}
           entries={sortedEntries}
-          profession={profession}
           onClose={() => setIsHistoryOpen(false)}
           onRequestDelete={(entry) => setEntryToDelete(entry)}
           onRequestEdit={(entry) => setEntryToEdit(entry)}
