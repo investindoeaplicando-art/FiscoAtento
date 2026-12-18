@@ -14,7 +14,7 @@ A verificação da ocupação não pode ser feita apenas por semelhança textual
 
 ## Catálogo inicial de ocupações
 
-Em 17/12/2026 foi iniciada a conferência individual das atividades populares do aplicativo contra o Anexo XI oficial da Resolução CGSN nº 140/2018, consultado na página de normas da Receita Federal. A base de código fica em `src/data/professionCatalog.ts`.
+Em 17/12/2026 foi ampliada a conferência individual das atividades populares do aplicativo contra o Anexo XI oficial da Resolução CGSN nº 140/2018, consultado na página de normas da Receita Federal. A base de código fica em `src/data/professionCatalog.ts`. A conferência desta etapa inclui, entre outras, correspondências para vendedor ambulante de produtos alimentícios, comerciante de calçados, pintor de parede, pintor de automóveis, gesseiro, pastilheiro, artesãos por material e costureiros por tipo de confecção.
 
 O catálogo distingue três situações:
 
@@ -24,15 +24,19 @@ O catálogo distingue três situações:
 
 A correspondência deve considerar a primeira coluna do Anexo XI (ocupação), não apenas o CNAE. A Receita Federal alerta que um mesmo CNAE pode abranger ocupações que não estão todas autorizadas. Sinônimos e palavras-chave servem para busca, mas não comprovam enquadramento.
 
-A indicação `listed` é um estado interno do catálogo e não deve ser apresentada como resultado ao usuário. Ela confirma somente que a ocupação oficial foi localizada. Não confirma elegibilidade ao nanoempreendedor, que ainda depende de receita e dos demais requisitos legais. O catálogo é uma primeira conferência e precisa ser ampliado, versionado e revisado sempre que o Anexo XI mudar.
+A indicação `listed` é um estado interno do catálogo e não deve ser apresentada isoladamente como resultado ao usuário. Ela confirma somente que uma ocupação oficial foi localizada. Não confirma elegibilidade ao nanoempreendedor, que ainda depende de receita e dos demais requisitos legais. Sinônimos só podem ser associados quando descrevem a mesma atividade concreta; por exemplo, “vendedor de chinelos” só é associado a comerciante de calçados quando a atividade é revenda, não fabricação ou conserto.
+
+O catálogo ampliado nesta etapa ainda não é uma cópia integral do Anexo XI. Atividades genéricas como “artesão”, “pintor” e “costureira” devem conduzir a uma pergunta curta para identificar o tipo real de trabalho. O catálogo deve ser completado, versionado e revisado sempre que o Anexo XI mudar.
 
 ## Questionário inicial de verificação
 
-O primeiro fluxo guiado foi implementado em `src/components/EligibilityAssessmentModal.tsx`. Ele pergunta, em linguagem simples, sobre: opção pelo MEI; participação como titular, sócio ou administrador de outra empresa; existência de mais de um estabelecimento; cessão/colocação de mão de obra à disposição de contratante; e quantidade de empregados conforme o limite vigente no ano de referência.
+O questionário atual em `src/components/EligibilityAssessmentModal.tsx` ainda é um protótipo e não deve ser tratado como motor jurídico concluído. A próxima versão deve perguntar somente fatos que alterem a análise: opção pelo MEI; participação em outra empresa como titular, sócio ou administrador; mais de um estabelecimento; e, quando a atividade exigir, a forma concreta de prestação do serviço. Não se deve perguntar ao usuário se ele conhece o limite legal, se sabe classificar CNAE ou se pesquisou o Anexo XI. Também não se deve considerar “ter empregado” um impedimento genérico sem base na redação vigente: o inciso IV do § 4º do art. 18-A da LC 123/2006 foi revogado.
 
-As respostas são armazenadas localmente no aparelho. Uma resposta positiva é tratada como ponto que exige conferência, não como decisão jurídica automática. Mesmo quando todas as respostas forem negativas, o aplicativo não declara enquadramento: ainda é necessário validar a ocupação efetivamente exercida no Anexo XI, considerar toda a receita bruta da atividade (inclusive valores não lançados no aplicativo) e revisar eventuais particularidades legais.
+As respostas são armazenadas localmente no aparelho. A receita bruta deve ser calculada a partir dos registros de todas as atividades econômicas da pessoa no ano-calendário, e não apenas dos lançamentos vinculados a uma profissão escolhida. Se houver outra atividade econômica, o sistema deverá somar suas receitas ou coletar o valor correspondente de modo simples. Não se deve pedir confirmação genérica de “todos os recebimentos” quando o aplicativo puder fazer o cálculo a partir dos dados registrados.
 
-O questionário não decide obrigação de inscrição no CNPJ técnico. O Guia CNPJ para Pessoas Físicas, versão 1.2, distingue a inscrição cadastral PFAE do MEI e informa que o nanoempreendedor está dispensado da inscrição até 31/12/2028, ressalvadas hipóteses específicas, como opção pelo regime regular do IBS/CBS. O resultado do questionário deve ser entendido apenas como triagem inicial.
+**Distinção obrigatória de resultados:** não ser nanoempreendedor não significa, por si só, que o CNPJ técnico seja automaticamente obrigatório. O Guia CNPJ para Pessoas Físicas, versão 1.2, explica que a pessoa que não for nano nem MEI pode atuar como pessoa física; quando estiver enquadrada como contribuinte do IBS/CBS, deverá inscrever-se no CNPJ como PFAE e recolher pelo regime regular. A análise deve separar: (a) elegibilidade como nano; (b) situação de MEI; e (c) obrigação de inscrição PFAE/CNPJ técnico. A inscrição PFAE é cadastral e não transforma a pessoa física em pessoa jurídica.
+
+O guia institucional informa que o nanoempreendedor está dispensado da inscrição no CNPJ e da emissão dos documentos fiscais eletrônicos relacionados ao IBS/CBS até 31/12/2028, salvo se optar pelo regime regular do IBS/CBS. Essa dispensa não deve ser confundida com dispensa de outras obrigações eventualmente aplicáveis, como regras municipais, estaduais, previdenciárias ou de imposto de renda.
 
 ## Referências anuais usadas pelo protótipo
 
@@ -77,8 +81,8 @@ O protótipo não aplica proporcionalidade de limite automaticamente. A regra es
 ## Pendências antes de declarar o motor fiscal pronto
 
 1. Completar a conferência de todas as atividades oferecidas no seletor e importar/versionar o Anexo XI oficial completo, com CNAEs, descrições e aliases populares.
-2. Completar e validar o questionário com todos os impedimentos aplicáveis, regras especiais e linguagem testada com usuários; as perguntas atuais são apenas uma triagem inicial.
+2. Substituir o questionário protótipo por perguntas adaptativas, estritamente necessárias, e validar cada condição com a redação vigente do art. 18-A, § 4º, da LC 123/2006 e da Resolução CGSN 140/2018; retirar perguntas que não correspondam a impedimentos legais.
 3. Implementar a conferência automática da receita bruta total, incluindo outras atividades e regras especiais, sem depender apenas dos lançamentos do aplicativo.
 4. Fazer revisão jurídica/contábil das regras e datas de vigência, inclusive da regra de 25%.
-5. Implementar atualização controlada do catálogo e das regras, com fonte, data de vigência, revisão e testes.
+5. Implementar atualização controlada do catálogo e das regras, com fonte, data de vigência, revisão e testes. Nesta etapa, o catálogo ampliado ainda cobre apenas parte das atividades do seletor.
 6. Não exibir resultado conclusivo de elegibilidade enquanto qualquer requisito estiver desconhecido ou não validado.
