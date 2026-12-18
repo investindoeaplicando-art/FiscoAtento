@@ -174,7 +174,7 @@ export function EligibilityAssessmentModal({
     if (answers.hasOtherActivity === true && !answers.otherActivityRevenue.trim()) list.push({ key: 'otherActivityRevenue', kind: 'amount', title: 'Quanto recebeu neste ano com os outros trabalhos?', help: 'Informe somente o valor que ainda não está registrado no Fisco Atento.' });
 
     return list;
-  }, [profession, review.status, detailOptions, answers.hasOtherActivity]);
+  }, [profession, review.status, detailOptions, answers.optedMei, answers.participatesInCompany, answers.multipleEstablishments, answers.selectedDetail, answers.specialRevenueRule, answers.hasOtherActivity, answers.otherActivityRevenue]);
 
   useEffect(() => {
     if (loadedForKey !== storageKey) return;
