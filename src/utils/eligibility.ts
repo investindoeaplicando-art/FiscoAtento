@@ -4,6 +4,7 @@ export type EligibilityResultCode =
   | 'nano_eligible'
   | 'mei_already'
   | 'pfae_required'
+  | 'not_nano_review_required'
   | 'activity_review_required'
   | 'missing_data';
 
@@ -49,8 +50,8 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
   if (input.optedMei === true) {
     return result(
       'mei_already',
-      'Você já está no MEI',
-      'Para a atividade cadastrada como MEI, você já possui o CNPJ do MEI. Esta análise não indica a abertura de outro CNPJ técnico para a mesma atividade.',
+      'Você já tem MEI para este trabalho',
+      'Esta análise é para quem trabalha por conta própria sem MEI. Continue acompanhando suas receitas e as obrigações do seu MEI.',
     );
   }
 
@@ -62,7 +63,7 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
     return result(
       'missing_data',
       'Falta uma informação',
-      'Responda à pergunta indicada para concluir a análise.',
+      'Falta responder uma pergunta para concluir a análise.',
     );
   }
 
@@ -71,9 +72,9 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
     || input.multipleEstablishments === true
   ) {
     return result(
-      'pfae_required',
-      'Você não atende aos requisitos de nanoempreendedor',
-      'A participação em outra empresa ou a existência de mais de um estabelecimento impede esse enquadramento. Como você exerce atividade econômica por conta própria, a inscrição como Pessoa Física com Atividade Econômica (CNPJ técnico) é necessária para as operações sujeitas ao IBS e à CBS.',
+      'not_nano_review_required',
+      'Precisamos conferir sua situação',
+      'Uma das suas respostas impede o enquadramento como nanoempreendedor. Isso não significa, por si só, que você precise abrir uma empresa ou fazer um CNPJ. Procure orientação para saber qual cadastro se aplica ao seu trabalho.',
     );
   }
 
@@ -92,7 +93,7 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
     return result(
       'activity_review_required',
       'Precisamos validar sua atividade',
-      'A atividade ainda não tem uma correspondência oficial confirmada no catálogo. Isso não significa que seja proibida. O aplicativo não vai afirmar que você está dispensado nem exigir um CNPJ técnico sem validar a ocupação correta.',
+      'Ainda precisamos confirmar exatamente qual trabalho você faz. Não vamos afirmar que está tudo certo nem indicar um cadastro sem essa conferência.',
     );
   }
 
@@ -106,9 +107,9 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
 
   if (assessedRevenue >= input.annualLimit) {
     return result(
-      'pfae_required',
-      'Você ultrapassou a faixa do nanoempreendedor',
-      'Sua receita bruta considerada atingiu ou ultrapassou a metade do limite anual do MEI. Você deixa de atender ao requisito de nanoempreendedor e, por exercer atividade econômica de forma profissional, deve providenciar a inscrição como Pessoa Física com Atividade Econômica (CNPJ técnico), observadas as regras de transição e a data de início da obrigação.',
+      'not_nano_review_required',
+      'Seus recebimentos chegaram ao limite',
+      'Pelo valor informado, você não atende ao limite de receita do nanoempreendedor. Isso não significa, sozinho, que precise abrir uma empresa ou fazer um CNPJ. Procure orientação para conferir como regularizar sua atividade.',
     );
   }
 
