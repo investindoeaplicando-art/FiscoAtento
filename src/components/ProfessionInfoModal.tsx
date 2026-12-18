@@ -5,9 +5,10 @@ interface ProfessionInfoModalProps {
   isOpen: boolean;
   onClose: () => void;
   profession: string;
+  onChangeProfession: () => void;
 }
 
-export function ProfessionInfoModal({ isOpen, onClose, profession }: ProfessionInfoModalProps) {
+export function ProfessionInfoModal({ isOpen, onClose, profession, onChangeProfession }: ProfessionInfoModalProps) {
   if (!isOpen) return null;
 
   const review = getProfessionReview(profession);
@@ -47,7 +48,10 @@ export function ProfessionInfoModal({ isOpen, onClose, profession }: ProfessionI
           <p className="mt-2 text-[15px] leading-relaxed font-semibold text-[#374151]">A informação desta janela, sozinha, não confirma se você precisa ou não de CNPJ.</p>
         </div>
 
-        <button type="button" onClick={onClose} className="mt-4 w-full min-h-[50px] rounded-xl bg-[#D4AF37] px-4 text-[16px] font-bold text-[#111827]">Entendi</button>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button type="button" onClick={onChangeProfession} className="min-h-[50px] rounded-xl border border-[#D1D5DB] px-3 text-[15px] font-semibold text-[#374151]">Alterar atividade</button>
+          <button type="button" onClick={onClose} className="min-h-[50px] rounded-xl bg-[#D4AF37] px-3 text-[16px] font-bold text-[#111827]">Entendi</button>
+        </div>
       </div>
     </div>
   );
