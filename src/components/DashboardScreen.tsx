@@ -222,7 +222,7 @@ export function DashboardScreen({
                         <p className="text-[14px] leading-snug text-[#374151]">{activityMessage}</p>
                         {review.officialOccupation && (
                           <p className="mt-2 text-[13px] leading-snug text-[#4B5563]">
-                            **{review.officialOccupation}**{review.cnae ? ` · CNAE ${review.cnae}` : ''}
+                            <strong>{review.officialOccupation}</strong>{review.cnae ? ` · CNAE ${review.cnae}` : ''}
                           </p>
                         )}
                         <p className="mt-2 text-[13px] leading-snug text-[#6B7280]">
