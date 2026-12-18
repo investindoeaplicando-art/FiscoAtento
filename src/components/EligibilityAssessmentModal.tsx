@@ -376,7 +376,7 @@ export function EligibilityAssessmentModal({
               <div className={`rounded-xl border p-4 ${resultTone}`}>
                 <h3 className="text-[18px] font-bold text-[#111827]">{result.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-[#374151]">{result.message}</p>
-                {result.code !== 'mei_already' && result.code !== 'activity_review_required' && result.code !== 'missing_data' && (
+                {(result.code === 'nano_eligible' || result.code === 'revenue_limit_reached') && (
                   <div className="mt-3 border-t border-black/10 pt-3">
                     <p className="text-[14px] text-[#374151]">Total considerado: <strong>{formatBRL(result.assessedRevenue)}</strong></p>
                     {annualLimit !== null && <p className="text-[14px] text-[#374151]">Referência anual: <strong>{formatBRL(annualLimit)}</strong></p>}
