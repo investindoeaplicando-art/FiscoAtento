@@ -158,7 +158,7 @@ export function WelcomeScreen({
               </span>
             </h1>
 
-            <p className="text-[14px] sm:text-[15px] leading-[1.52] text-[#4B5563] max-w-[300px]">
+            <p className="text-[17px] sm:text-[18px] leading-[1.52] text-[#4B5563] max-w-[300px]">
               Registre seus recebimentos, acompanhe sua atividade e receba alertas para se antecipar a possíveis obrigações fiscais.
             </p>
           </div>
@@ -170,13 +170,13 @@ export function WelcomeScreen({
       {/* Cabeçalho compacto quando a busca está ativa (mantém o campo sempre visível acima do teclado) */}
       {isSearchActive && (
         <div className="w-full flex items-center justify-between mb-2.5 shrink-0">
-          <span className="font-display font-bold text-[15px] text-[#111827]">
+          <span className="font-display font-bold text-[18px] text-[#111827]">
             Qual é a sua atividade?
           </span>
           <button
             type="button"
             onClick={handleCloseSearch}
-            className="min-h-[40px] px-2.5 -mr-1.5 rounded-xl text-[13px] font-semibold text-[#4B5563] hover:text-[#111827] hover:bg-[#EAECEF] transition-colors cursor-pointer"
+            className="min-h-[40px] px-2.5 -mr-1.5 rounded-xl text-[16px] font-semibold text-[#4B5563] hover:text-[#111827] hover:bg-[#EAECEF] transition-colors cursor-pointer"
           >
             Fechar
           </button>
@@ -235,7 +235,7 @@ export function WelcomeScreen({
               placeholder="Buscar ou escolher sua atividade..."
               aria-label="Buscar ou escolher sua atividade"
               aria-invalid={showValidationError}
-              className="w-full min-h-[48px] pl-10 pr-10 py-2.5 bg-transparent text-[14px] font-medium text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none"
+              className="w-full min-h-[48px] pl-10 pr-10 py-2.5 bg-transparent text-[17px] font-medium text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none"
             />
 
             {(searchText || isSearchActive) ? (
@@ -255,7 +255,7 @@ export function WelcomeScreen({
           {showValidationError && !isSearchActive && (
             <p
               role="alert"
-              className="text-[13px] font-semibold text-red-600 text-center mt-1.5"
+              className="text-[16px] font-semibold text-red-600 text-center mt-1.5"
             >
               Informe sua atividade
             </p>
@@ -277,7 +277,7 @@ export function WelcomeScreen({
               <span className="relative z-10 whitespace-nowrap">Começar grátis agora →</span>
             </button>
 
-            <p className="text-[13px] font-medium text-[#6B7280] text-center">
+            <p className="text-[16px] font-medium text-[#6B7280] text-center">
               Grátis e sem precisar criar conta
             </p>
           </>
@@ -289,17 +289,17 @@ export function WelcomeScreen({
         <div className="flex-1 min-h-0 mt-2.5 bg-white border border-[#E5E7EB] rounded-2xl overflow-y-auto mobile-scroll divide-y divide-[#F3F4F6] shadow-sm">
           {filteredProfessions.length === 0 ? (
             <div className="py-8 px-4 text-center">
-              <p className="text-[14px] font-medium text-[#4B5563]">
+              <p className="text-[17px] font-medium text-[#4B5563]">
                 Não encontramos "{searchText.trim()}" na lista inicial.
               </p>
-              <p className="text-[12px] text-[#6B7280] mt-1">
+              <p className="text-[18px] text-[#6B7280] mt-1">
                 Você pode informar esta atividade. O Fisco Atento vai mantê-la como não verificada até conseguir relacioná-la com segurança a uma ocupação oficial.
               </p>
               {searchText.trim().length >= 2 && (
                 <button
                   type="button"
                   onClick={() => handlePickProfession(searchText.trim())}
-                  className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[13px] font-semibold text-[#111827] cursor-pointer"
+                  className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[16px] font-semibold text-[#111827] cursor-pointer"
                 >
                   Informar "{searchText.trim()}"
                 </button>
@@ -309,7 +309,7 @@ export function WelcomeScreen({
                   href="https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-block text-[12px] font-semibold text-[#8A6500] underline underline-offset-2"
+                  className="mt-3 inline-block text-[18px] font-semibold text-[#8A6500] underline underline-offset-2"
                 >
                   Consultar Anexo XI oficial
                 </a>
@@ -329,7 +329,7 @@ export function WelcomeScreen({
                       : 'text-[#111827] hover:bg-[#F8F9FA]'
                   }`}
                 >
-                  <span className="text-[15px]">{item}</span>
+                  <span className="text-[18px]">{item}</span>
                   {isSelected && <Check className="w-4 h-4 text-[#B8860B] shrink-0" />}
                 </button>
               );
