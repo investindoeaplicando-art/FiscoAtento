@@ -1,79 +1,70 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, X } from 'lucide-react';
 import { getProfessionReview } from '../data/professionCatalog';
+import { assessNanoEligibility } from '../utils/eligibility';
 
-type Answer = boolean | null;
+type YesNo = boolean | null;
+
 type Answers = {
-  optedMei: Answer;
-  participatesInCompany: Answer;
-  multipleEstablishments: Answer;
-  assignsLabor: Answer;
-  tooManyEmployees: Answer;
-  allRevenueRecorded: Answer;
+  optedMei: YesNo;
+  participatesInCompany: YesNo;
+  multipleEstablishments: YesNo;
+  selectedDetail: string;
+  hasOtherActivity: YesNo;
+  otherActivityRevenue: string;
 };
 
-const STORAGE_KEY = 'fisco_atento_assessment_answers';
+const STORAGE_PREFIX = 'fisco_atento_assessment_v2:';
 
-const QUESTIONS: {
-  key: keyof Answers;
-  title: string;
-  help: string;
-}[] = [
-  {
-    key: 'optedMei',
-    title: 'Você já é MEI ou fez a opção pelo MEI?',
-    help: 'Considere se você tem MEI ativo ou se já escolheu esse regime.',
-  },
-  {
-    key: 'participatesInCompany',
-    title: 'Você é titular, sócio ou administrador de outra empresa?',
-    help: 'Não conte apenas um emprego com carteira assinada. A pergunta é sobre participação ou administração de empresa.',
-  },
-  {
-    key: 'multipleEstablishments',
-    title: 'Você mantém mais de um estabelecimento para exercer sua atividade?',
-    help: 'Por exemplo: duas lojas, oficinas ou locais fixos próprios de atendimento.',
-  },
-  {
-    key: 'assignsLabor',
-    title: 'Você coloca trabalhadores à disposição de uma empresa para prestar serviços contínuos?',
-    help: 'Isso pode ocorrer quando uma empresa mantém trabalhadores à disposição dela, nas próprias dependências ou nas de terceiros.',
-  },
-  {
-    key: 'tooManyEmployees',
-    title: 'Você contrata mais empregados do que o permitido para o ano de referência?',
-    help: 'O limite de empregados permitido ao MEI muda conforme o ano. Se não tiver empregados, responda Não.',
-  },
-  {
-    key: 'allRevenueRecorded',
-    title: 'Você registrou aqui todo o dinheiro recebido por essa atividade neste ano?',
-    help: 'Conte também os pagamentos recebidos em dinheiro, Pix ou por outros meios. Se faltou algum valor, responda Não.',
-  },
-];
+const DETAIL_OPTIONS: Record<string, { value: string; label: string }[]> = {
+  Artesão: [
+    { value: 'Artesão em madeira', label: 'Trabalho com madeira' },
+    { value: 'Artesão em cerâmica', label: 'Faço peças de cerâmica' },
+    { value: 'Artesão em couro', label: 'Trabalho com couro' },
+    { value: 'Artesão de bijuterias', label: 'Faço bijuterias' },
+    { value: 'Outro tipo de artesanato', label: 'Outro tipo de artesanato' },
+  ],
+  Pintor: [
+    { value: 'Pintor de parede', label: 'Pinto casas e paredes' },
+    { value: 'Pintor de automóveis', label: 'Pinto carros e veículos' },
+    { value: 'Outro tipo de pintura', label: 'Outro tipo de pintura' },
+  ],
+  Costureira: [
+    { value: 'Costureira sob medida', label: 'Faço roupas sob medida' },
+    { value: 'Costureira de roupas', label: 'Faço roupas em produção' },
+    { value: 'Outro tipo de costura', label: 'Faço consertos ou outro tipo de costura' },
+  ],
+  'Assentador de pisos': [
+    { value: 'Azulejista', label: 'Assento azulejos e revestimentos' },
+    { value: 'Pastilheiro', label: 'Aplico pastilhas' },
+    { value: 'Outro tipo de instalação de piso', label: 'Outro tipo de instalação' },
+  ],
+};
 
 function emptyAnswers(): Answers {
   return {
     optedMei: null,
     participatesInCompany: null,
     multipleEstablishments: null,
-    assignsLabor: null,
-    tooManyEmployees: null,
-    allRevenueRecorded: null,
+    selectedDetail: '',
+    hasOtherActivity: null,
+    otherActivityRevenue: '',
   };
 }
 
 function readAnswers(profession: string): Answers {
   try {
-    const raw = localStorage.getItem(`${STORAGE_KEY}:${profession.trim().toLocaleLowerCase('pt-BR')}`);
+    const raw = localStorage.getItem(`${STORAGE_PREFIX}${profession.trim().toLocaleLowerCase('pt-BR')}`);
     if (!raw) return emptyAnswers();
     const parsed = JSON.parse(raw) as Partial<Answers>;
-    const empty = emptyAnswers();
-    return Object.fromEntries(
-      Object.keys(empty).map((key) => [
-        key,
-        typeof parsed[key as keyof Answers] === 'boolean' ? parsed[key as keyof Answers] : null,
-      ]),
-    ) as Answers;
+    return {
+      optedMei: typeof parsed.optedMei === 'boolean' ? parsed.optedMei : null,
+      participatesInCompany: typeof parsed.participatesInCompany === 'boolean' ? parsed.participatesInCompany : null,
+      multipleEstablishments: typeof parsed.multipleEstablishments === 'boolean' ? parsed.multipleEstablishments : null,
+      selectedDetail: typeof parsed.selectedDetail === 'string' ? parsed.selectedDetail : '',
+      hasOtherActivity: typeof parsed.hasOtherActivity === 'boolean' ? parsed.hasOtherActivity : null,
+      otherActivityRevenue: typeof parsed.otherActivityRevenue === 'string' ? parsed.otherActivityRevenue : '',
+    };
   } catch {
     return emptyAnswers();
   }
@@ -88,6 +79,11 @@ interface EligibilityAssessmentModalProps {
   fiscalYear: number;
 }
 
+type Question =
+  | { key: 'optedMei' | 'participatesInCompany' | 'multipleEstablishments' | 'hasOtherActivity'; title: string; help: string; kind: 'yesno' }
+  | { key: 'activityDetail'; title: string; help: string; kind: 'choice'; options: { value: string; label: string }[] }
+  | { key: 'otherActivityRevenue'; title: string; help: string; kind: 'amount' };
+
 export function EligibilityAssessmentModal({
   isOpen,
   onClose,
@@ -98,97 +94,150 @@ export function EligibilityAssessmentModal({
 }: EligibilityAssessmentModalProps) {
   const [answers, setAnswers] = useState<Answers>(() => readAnswers(profession));
   const [step, setStep] = useState(0);
+  const [showResult, setShowResult] = useState(false);
   const [loadedForKey, setLoadedForKey] = useState<string | null>(null);
-  const professionKey = `${STORAGE_KEY}:${profession.trim().toLocaleLowerCase('pt-BR')}`;
+  const storageKey = `${STORAGE_PREFIX}${profession.trim().toLocaleLowerCase('pt-BR')}`;
+
+  const selectedProfession = answers.selectedDetail || profession;
+  const review = getProfessionReview(selectedProfession);
+  const detailOptions = DETAIL_OPTIONS[profession] ?? [];
+  const questions: Question[] = useMemo(() => {
+    const list: Question[] = [
+      {
+        key: 'optedMei',
+        kind: 'yesno',
+        title: 'Você já tem MEI ativo para este trabalho?',
+        help: 'Se você já trabalha com um MEI, escolha Sim.',
+      },
+      {
+        key: 'participatesInCompany',
+        kind: 'yesno',
+        title: 'Você é dono, sócio ou administrador de outra empresa?',
+        help: 'Não conte emprego com carteira assinada. Queremos saber se você participa de outra empresa.',
+      },
+      {
+        key: 'multipleEstablishments',
+        kind: 'yesno',
+        title: 'Você tem mais de um estabelecimento para trabalhar?',
+        help: 'Por exemplo: duas lojas, oficinas ou pontos comerciais próprios.',
+      },
+    ];
+
+    if (review.status === 'needs_detail' && detailOptions.length > 0) {
+      list.push({
+        key: 'activityDetail',
+        kind: 'choice',
+        title: 'Qual opção descreve melhor o seu trabalho?',
+        help: 'Escolha a opção mais parecida com o que você faz no dia a dia.',
+        options: detailOptions,
+      });
+    }
+
+    list.push({
+      key: 'hasOtherActivity',
+      kind: 'yesno',
+      title: 'Você também ganha dinheiro com outro trabalho por conta própria?',
+      help: 'Considere outras atividades além desta. Os valores já registrados no aplicativo não precisam ser informados novamente.',
+    });
+
+    if (answers.hasOtherActivity === true) {
+      list.push({
+        key: 'otherActivityRevenue',
+        kind: 'amount',
+        title: 'Quanto recebeu neste ano com os outros trabalhos?',
+        help: 'Informe somente o valor que ainda não está registrado no Fisco Atento.',
+      });
+    }
+
+    return list;
+  }, [review.status, detailOptions, answers.hasOtherActivity]);
 
   useEffect(() => {
-    if (loadedForKey !== professionKey) return;
+    if (loadedForKey !== storageKey) return;
     try {
-      localStorage.setItem(professionKey, JSON.stringify(answers));
+      localStorage.setItem(storageKey, JSON.stringify({ ...answers, version: 2, completed: showResult }));
     } catch {
-      // O questionário continua utilizável mesmo se o armazenamento estiver indisponível.
+      // Mantém o questionário funcional mesmo se o armazenamento estiver indisponível.
     }
-  }, [answers, loadedForKey, professionKey]);
+  }, [answers, showResult, loadedForKey, storageKey]);
 
   useEffect(() => {
     if (isOpen) {
       setStep(0);
+      setShowResult(false);
       setAnswers(readAnswers(profession));
-      setLoadedForKey(professionKey);
+      setLoadedForKey(storageKey);
     } else {
       setLoadedForKey(null);
     }
-  }, [isOpen, profession, professionKey]);
+  }, [isOpen, profession, storageKey]);
 
   if (!isOpen) return null;
 
-  const answeredCount = Object.values(answers).filter((value) => value !== null).length;
-  const complete = answeredCount === QUESTIONS.length;
-  const hasPotentialBlocker = answers.optedMei === true
-    || answers.participatesInCompany === true
-    || answers.multipleEstablishments === true
-    || answers.assignsLabor === true
-    || answers.tooManyEmployees === true;
-  const review = getProfessionReview(profession);
-  const activityConfirmed = review.status === 'listed';
-  const revenueConfirmed = answers.allRevenueRecorded === true;
-  const revenueBelowLimit = annualLimit !== null && annualRevenue < annualLimit;
-  const currentQuestion = QUESTIONS[Math.min(step, QUESTIONS.length - 1)];
-  const currentAnswer = answers[currentQuestion.key];
+  const currentQuestion = questions[Math.min(step, questions.length - 1)];
+  const hasBlocker = answers.participatesInCompany === true || answers.multipleEstablishments === true;
+  const otherRevenue = answers.hasOtherActivity === true
+    ? Number(answers.otherActivityRevenue.replace(',', '.'))
+    : 0;
+  const revenueInputValid = answers.hasOtherActivity !== true
+    || (answers.otherActivityRevenue.trim() !== '' && Number.isFinite(otherRevenue) && otherRevenue >= 0);
+  const result = assessNanoEligibility({
+    optedMei: answers.optedMei,
+    participatesInCompany: answers.participatesInCompany,
+    multipleEstablishments: answers.multipleEstablishments,
+    activityStatus: review.status,
+    annualRevenue,
+    annualLimit,
+    hasOtherActivity: answers.hasOtherActivity,
+    otherActivityRevenue: answers.hasOtherActivity === true && revenueInputValid ? otherRevenue : null,
+  });
 
-  function answer(value: boolean) {
-    setAnswers((previous) => ({ ...previous, [currentQuestion.key]: value }));
+  function persistAndContinue() {
+    if (!currentQuestion) return;
+    if (currentQuestion.key === 'optedMei' && answers.optedMei === true) {
+      setShowResult(true);
+      return;
+    }
+    if (
+      (currentQuestion.key === 'participatesInCompany' && answers.participatesInCompany === true)
+      || (currentQuestion.key === 'multipleEstablishments' && answers.multipleEstablishments === true)
+    ) {
+      setShowResult(true);
+      return;
+    }
+    if (currentQuestion.key === 'otherActivityRevenue' && !revenueInputValid) return;
+    if (step >= questions.length - 1) {
+      setShowResult(true);
+    } else {
+      setStep((value) => value + 1);
+    }
   }
 
-  function reset() {
+  function updateYesNo(key: 'optedMei' | 'participatesInCompany' | 'multipleEstablishments' | 'hasOtherActivity', value: boolean) {
+    setAnswers((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function restart() {
     setAnswers(emptyAnswers());
     setStep(0);
+    setShowResult(false);
   }
 
-  let resultTitle = 'Ainda não foi possível concluir sua análise';
-  let resultMessage = 'Precisamos de mais informações antes de orientar você.';
-  let resultTone = 'border-amber-200 bg-amber-50';
+  const resultTone = result.code === 'nano_eligible'
+    ? 'border-green-200 bg-green-50'
+    : result.code === 'pfae_required'
+      ? 'border-red-200 bg-red-50'
+      : result.code === 'mei_already'
+        ? 'border-blue-200 bg-blue-50'
+        : 'border-amber-200 bg-amber-50';
 
-  if (answers.optedMei === true) {
-    resultTitle = 'Você informou que já é MEI';
-    resultMessage = 'A análise para nanoempreendedor não se aplica enquanto você estiver enquadrado como MEI.';
-    resultTone = 'border-blue-200 bg-blue-50';
-  } else if (
-    answers.participatesInCompany === true
-    || answers.multipleEstablishments === true
-    || answers.assignsLabor === true
-    || answers.tooManyEmployees === true
-  ) {
-    resultTitle = 'Encontramos um ponto que exige atenção';
-    resultMessage = 'Uma de suas respostas pode indicar impedimento. É necessário conferir a regra específica antes de concluir sua situação.';
-    resultTone = 'border-amber-200 bg-amber-50';
-  } else if (!activityConfirmed) {
-    resultTitle = 'Precisamos confirmar sua atividade';
-    resultMessage = review.status === 'needs_detail'
-      ? 'A descrição escolhida pode corresponder a ocupações diferentes. Precisamos identificar o serviço exato antes de confirmar o enquadramento.'
-      : 'Ainda não há uma correspondência oficial validada para esta atividade no catálogo do aplicativo. Isso não significa que ela seja proibida.';
-    resultTone = 'border-amber-200 bg-amber-50';
-  } else if (!revenueConfirmed) {
-    resultTitle = 'Precisamos confirmar seus recebimentos';
-    resultMessage = 'Você informou que pode haver valores ainda não registrados. Atualize os lançamentos para que o aplicativo consiga comparar a receita anual.';
-    resultTone = 'border-amber-200 bg-amber-50';
-  } else if (annualLimit === null) {
-    resultTitle = 'Limite anual ainda não disponível';
-    resultMessage = 'O aplicativo ainda não tem uma referência legal cadastrada para este ano. Não é possível concluir a análise financeira.';
-    resultTone = 'border-amber-200 bg-amber-50';
-  } else if (!revenueBelowLimit) {
-    resultTitle = 'A referência anual foi atingida';
-    resultMessage = `Os recebimentos registrados (R$ ${annualRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) atingiram ou ultrapassaram a referência de menos de R$ ${annualLimit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}. Com esses valores, o requisito de receita não está atendido.`;
-    resultTone = 'border-red-200 bg-red-50';
-  } else {
-    resultTitle = 'Os dados informados são compatíveis';
-    resultMessage = 'Sua atividade consta na lista oficial, suas respostas não apontaram os impedimentos perguntados e os recebimentos registrados estão abaixo da referência anual.';
-    resultTone = 'border-green-200 bg-green-50';
-  }
+  const formatBRL = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const totalQuestions = questions.length;
+  const progress = showResult ? 100 : Math.round((step / totalQuestions) * 100);
 
   return (
     <div
-      className="absolute inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-3"
+      className="absolute inset-0 z-[80] flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-3"
       role="dialog"
       aria-modal="true"
       aria-labelledby="assessment-title"
@@ -207,67 +256,125 @@ export function EligibilityAssessmentModal({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
           <div className="mb-4 rounded-xl bg-[#F8F9FA] p-3">
             <p className="text-[14px] text-[#6B7280]">Atividade informada</p>
-            <p className="text-[16px] font-semibold text-[#111827]">{profession || 'Não informada'}</p>
-            <p className="mt-1 text-[13px] text-[#6B7280]">Recebimentos registrados em {fiscalYear}: R$ {annualRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
-            {annualLimit !== null && <p className="text-[13px] text-[#6B7280]">Referência anual: menos de R$ {annualLimit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>}
+            <p className="text-[16px] font-semibold text-[#111827]">{selectedProfession || 'Não informada'}</p>
+            <p className="mt-1 text-[13px] text-[#6B7280]">Receita registrada em {fiscalYear}: {formatBRL(annualRevenue)}</p>
+            {annualLimit !== null && <p className="text-[13px] text-[#6B7280]">Referência do nanoempreendedor: menos de {formatBRL(annualLimit)}</p>}
           </div>
 
-          {!complete ? (
+          {!showResult && currentQuestion ? (
             <>
               <div className="mb-2 flex items-center justify-between text-[12px] text-[#6B7280]">
-                <span>Pergunta {step + 1} de {QUESTIONS.length}</span>
-                <span>{answeredCount} respondidas</span>
+                <span>Pergunta {step + 1} de {totalQuestions}</span>
+                <span>{progress}%</span>
               </div>
               <div className="mb-4 h-2 overflow-hidden rounded-full bg-[#E5E7EB]">
-                <div className="h-full bg-[#B8860B] transition-all" style={{ width: `${(answeredCount / QUESTIONS.length) * 100}%` }} />
+                <div className="h-full bg-[#B8860B] transition-all" style={{ width: `${progress}%` }} />
               </div>
-              <h3 className="font-display text-[20px] font-bold leading-snug text-[#111827]">
-                {currentQuestion.key === 'tooManyEmployees'
-                  ? (fiscalYear >= 2027 ? 'Você contrata mais de dois empregados?' : 'Você contrata mais de um empregado?')
-                  : currentQuestion.title}
-              </h3>
+              <h3 className="font-display text-[20px] font-bold leading-snug text-[#111827]">{currentQuestion.title}</h3>
               <p className="mb-4 mt-2 text-[16px] leading-relaxed text-[#6B7280]">{currentQuestion.help}</p>
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => answer(true)} className={`min-h-[54px] rounded-xl border text-[17px] font-bold ${currentAnswer === true ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}>Sim</button>
-                <button type="button" onClick={() => answer(false)} className={`min-h-[54px] rounded-xl border text-[17px] font-bold ${currentAnswer === false ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}>Não</button>
-              </div>
+
+              {currentQuestion.kind === 'yesno' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => updateYesNo(currentQuestion.key, true)}
+                    className={`min-h-[54px] rounded-xl border text-[17px] font-bold ${answers[currentQuestion.key] === true ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}
+                  >Sim</button>
+                  <button
+                    type="button"
+                    onClick={() => updateYesNo(currentQuestion.key, false)}
+                    className={`min-h-[54px] rounded-xl border text-[17px] font-bold ${answers[currentQuestion.key] === false ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}
+                  >Não</button>
+                </div>
+              )}
+
+              {currentQuestion.kind === 'choice' && (
+                <div className="space-y-2">
+                  {currentQuestion.options.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setAnswers((previous) => ({ ...previous, selectedDetail: option.value }))}
+                      className={`min-h-[50px] w-full rounded-xl border px-3 text-left text-[15px] font-semibold ${answers.selectedDetail === option.value ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}
+                    >{option.label}</button>
+                  ))}
+                </div>
+              )}
+
+              {currentQuestion.kind === 'amount' && (
+                <div>
+                  <label htmlFor="other-activity-revenue" className="mb-2 block text-[14px] font-semibold text-[#374151]">Valor recebido no ano (R$)</label>
+                  <input
+                    id="other-activity-revenue"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    value={answers.otherActivityRevenue}
+                    onChange={(event) => setAnswers((previous) => ({ ...previous, otherActivityRevenue: event.target.value }))}
+                    placeholder="Ex.: 5000"
+                    className="min-h-[52px] w-full rounded-xl border border-[#D1D5DB] px-4 text-[18px] text-[#111827] outline-none focus:border-[#B8860B]"
+                  />
+                </div>
+              )}
             </>
           ) : (
             <div className="space-y-3">
               <div className={`rounded-xl border p-4 ${resultTone}`}>
-                <h3 className="text-[17px] font-bold text-[#111827]">{resultTitle}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#374151]">{resultMessage}</p>
+                <h3 className="text-[18px] font-bold text-[#111827]">{result.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#374151]">{result.message}</p>
+                {result.code !== 'mei_already' && result.code !== 'activity_review_required' && result.code !== 'missing_data' && (
+                  <div className="mt-3 border-t border-black/10 pt-3">
+                    <p className="text-[14px] text-[#374151]">Receita total considerada: <strong>{formatBRL(result.assessedRevenue)}</strong></p>
+                    {annualLimit !== null && <p className="text-[14px] text-[#374151]">Referência anual: <strong>{formatBRL(annualLimit)}</strong></p>}
+                    {result.code === 'pfae_required' && <p className="mt-2 text-[13px] text-[#6B7280]">A obrigação de inscrição para contribuintes de IBS/CBS começa em 1º de janeiro de 2027.</p>}
+                  </div>
+                )}
               </div>
               <div className="rounded-xl bg-[#F8F9FA] p-3">
-                <p className="text-[14px] font-semibold text-[#111827]">O que foi verificado</p>
+                <p className="text-[14px] font-semibold text-[#111827]">O que foi considerado</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#4B5563]">
-                  <li>Suas respostas às perguntas iniciais.</li>
-                  <li>{activityConfirmed ? 'A ocupação correspondente foi localizada no catálogo oficial.' : 'A ocupação ainda precisa de confirmação individual.'}</li>
-                  <li>{revenueConfirmed ? 'Você confirmou que registrou todos os recebimentos desta atividade.' : 'Ainda falta confirmar se todos os recebimentos foram registrados.'}</li>
+                  <li>Atividade: {selectedProfession}.</li>
+                  <li>Receita registrada no aplicativo e, se informada, receita de outras atividades ainda não lançadas.</li>
+                  <li>Regras sobre MEI, participação em empresa e quantidade de estabelecimentos.</li>
                 </ul>
               </div>
               <p className="text-[13px] leading-relaxed text-[#6B7280]">
-                {resultTitle === 'Os dados informados são compatíveis'
-                  ? 'Esta é uma triagem automatizada com base nas informações fornecidas, não uma certidão nem uma confirmação definitiva de obrigação ou dispensa de CNPJ.'
-                  : 'As respostas ficam salvas neste aparelho. Você pode voltar, completar as informações e consultar novamente.'}
+                A orientação considera as informações fornecidas e a legislação cadastrada no aplicativo. Obrigações municipais, estaduais, previdenciárias e de Imposto de Renda podem existir separadamente.
               </p>
             </div>
           )}
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#F0F1F3] bg-white px-4 py-3">
-          {!complete ? (
+          {!showResult ? (
             <>
-              <button type="button" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))} className="flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-[14px] font-semibold text-[#6B7280] disabled:opacity-30">
+              <button
+                type="button"
+                disabled={step === 0}
+                onClick={() => setStep((value) => Math.max(0, value - 1))}
+                className="flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-[14px] font-semibold text-[#6B7280] disabled:opacity-30"
+              >
                 <ChevronLeft className="h-4 w-4" /> Voltar
               </button>
-              <button type="button" disabled={currentAnswer === null} onClick={() => setStep((value) => value + 1)} className="min-h-[46px] rounded-xl bg-[#D4AF37] px-5 text-[14px] font-bold text-[#111827] disabled:opacity-40">
-                {step === QUESTIONS.length - 1 ? 'Ver resultado' : 'Próxima'}
+              <button
+                type="button"
+                disabled={
+                  currentQuestion.kind === 'yesno'
+                    ? answers[currentQuestion.key] === null
+                    : currentQuestion.kind === 'choice'
+                      ? !answers.selectedDetail
+                      : !revenueInputValid
+                }
+                onClick={persistAndContinue}
+                className="min-h-[46px] rounded-xl bg-[#D4AF37] px-5 text-[14px] font-bold text-[#111827] disabled:opacity-40"
+              >
+                {step === totalQuestions - 1 || answers.optedMei === true || hasBlocker ? 'Ver resultado' : 'Próxima'}
               </button>
             </>
           ) : (
             <>
-              <button type="button" onClick={reset} className="min-h-[44px] rounded-xl border border-[#D1D5DB] px-3 text-[13px] font-semibold text-[#374151]">Revisar respostas</button>
+              <button type="button" onClick={restart} className="min-h-[44px] rounded-xl border border-[#D1D5DB] px-3 text-[13px] font-semibold text-[#374151]">Revisar respostas</button>
               <button type="button" onClick={onClose} className="min-h-[46px] rounded-xl bg-[#D4AF37] px-4 text-[14px] font-bold text-[#111827]">Voltar ao painel</button>
             </>
           )}
