@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Info, Menu, Minus, Plus } from 'lucide-react';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
 import { getFiscalAlertStage } from '../utils/fiscal';
+import { getProfessionReview } from '../data/professionCatalog';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
@@ -12,7 +13,6 @@ interface DashboardScreenProps {
   annualLimit: number | null;
   onOpenHistory: () => void;
   onOpenAssessment: () => void;
-  onOpenProfessionInfo: () => void;
   onRegisterEntry: (amount: number, description: string) => boolean;
 }
 
@@ -25,7 +25,6 @@ export function DashboardScreen({
   annualLimit,
   onOpenHistory,
   onOpenAssessment,
-  onOpenProfessionInfo,
   onRegisterEntry,
 }: DashboardScreenProps) {
   const [amount, setAmount] = useState<number>(0);
@@ -39,6 +38,7 @@ export function DashboardScreen({
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
   );
+  const [activeInfo, setActiveInfo] = useState<'profession' | 'amount' | null>(null);
 
   const amountInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -167,22 +167,58 @@ export function DashboardScreen({
       }).format(amount);
 
   return (
-    <div className="flex-1 flex flex-col bg-[#EAECEF] overflow-hidden">
+    <div className="relative flex-1 flex flex-col bg-[#EAECEF] overflow-hidden">
       {/* Cabeçalho compacto: logo à esquerda (sem botão voltar) e menu sanduíche à direita */}
       <header className="h-14 px-4 bg-white border-b border-[#E2E5EA] flex items-center justify-between shrink-0">
         <Logo variant="compact" />
 
         <div className="flex items-center gap-1 min-w-0">
-          <button
-            type="button"
-            onClick={onOpenProfessionInfo}
-            disabled={!profession}
-            aria-label={profession ? `Ver informações sobre ${profession}` : 'Atividade não selecionada'}
-            className="min-h-[40px] max-w-[105px] sm:max-w-[145px] px-1 sm:px-2 flex items-center gap-1 rounded-lg text-[#6B4D00] hover:bg-amber-50 disabled:opacity-50 disabled:cursor-default"
-          >
-            <span className="truncate text-[12px] sm:text-[14px] font-semibold">{profession || 'Atividade'}</span>
-            <Info className="w-4 h-4 shrink-0" />
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setActiveInfo((current) => current === 'profession' ? null : 'profession')}
+              disabled={!profession}
+              aria-expanded={activeInfo === 'profession'}
+              aria-label={profession ? `Informações sobre ${profession}` : 'Atividade não selecionada'}
+              className="min-h-[40px] max-w-[150px] sm:max-w-[190px] px-1 sm:px-2 flex items-center gap-1 rounded-lg text-[#6B4D00] hover:bg-amber-50 disabled:opacity-50 disabled:cursor-default"
+            >
+              <span className="truncate text-[14px] sm:text-[15px] font-semibold">{profession || 'Atividade'}</span>
+              <Info className="w-[18px] h-[18px] shrink-0" />
+            </button>
+            {activeInfo === 'profession' && (
+              <div className="absolute top-[46px] right-0 z-[60] w-[min(320px,calc(100vw-28px))] rounded-2xl border border-[#D1D5DB] bg-white p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.24)]">
+                <span aria-hidden="true" className="absolute -top-2 right-[88px] h-4 w-4 rotate-45 border-l border-t border-[#D1D5DB] bg-white" />
+                <div className="relative">
+                  <div className="mb-2 flex items-start justify-between gap-2">
+                    <p className="text-[16px] font-bold text-[#111827]">{profession}</p>
+                    <button type="button" onClick={() => setActiveInfo(null)} aria-label="Fechar informação" className="min-h-[30px] min-w-[30px] -mr-1 -mt-1 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
+                      <span className="text-[22px] leading-none">×</span>
+                    </button>
+                  </div>
+                  {(() => {
+                    const review = getProfessionReview(profession);
+                    return (
+                      <>
+                        <p className="text-[14px] leading-snug text-[#374151]">
+                          {review.status === 'listed'
+                            ? 'Encontramos esta ocupação na lista oficial.'
+                            : review.status === 'needs_detail'
+                              ? 'Precisamos identificar melhor o serviço que você realiza.'
+                              : 'Estamos conferindo esta atividade na lista oficial.'}
+                        </p>
+                        {review.officialOccupation && (
+                          <p className="mt-2 text-[13px] leading-snug text-[#4B5563]">
+                            {review.officialOccupation}{review.cnae ? ` · CNAE ${review.cnae}` : ''}
+                          </p>
+                        )}
+                        <p className="mt-2 text-[13px] leading-snug text-[#6B7280]">A atividade é apenas uma parte da análise. Suas respostas e seus recebimentos também serão considerados.</p>
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+          </div>
 
         <button
           type="button"
@@ -193,6 +229,15 @@ export function DashboardScreen({
         </button>
         </div>
       </header>
+
+      {activeInfo && (
+        <button
+          type="button"
+          aria-label="Fechar informação"
+          onClick={() => setActiveInfo(null)}
+          className="absolute inset-0 z-[30] bg-black/35 backdrop-blur-[1px]"
+        />
+      )}
 
       {/* Corpo rigorosamente centralizado */}
       <main className="flex-1 min-h-0 overflow-y-auto mobile-scroll px-3 pt-2 pb-2 flex flex-col items-center justify-between gap-2">
@@ -293,9 +338,27 @@ export function DashboardScreen({
             >
               Valor recebido
             </label>
-            <p className="mb-1 text-[13px] leading-snug text-[#6B7280]">
-              Informe somente o que recebeu pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.
-            </p>
+            <div className="mb-1 flex items-center justify-center gap-1.5">
+              <span className="text-[13px] leading-snug text-[#6B7280]">Quanto você recebeu pelo seu trabalho?</span>
+              <button
+                type="button"
+                onClick={() => setActiveInfo((current) => current === 'amount' ? null : 'amount')}
+                aria-label="Mais informações sobre o valor recebido"
+                aria-expanded={activeInfo === 'amount'}
+                className="relative z-[50] min-h-[30px] min-w-[30px] flex items-center justify-center rounded-full text-[#8A6500] hover:bg-amber-50"
+              >
+                <Info className="h-[17px] w-[17px]" />
+              </button>
+              {activeInfo === 'amount' && (
+                <div className="absolute left-3 right-3 z-[60] mt-[112px] rounded-2xl border border-[#D1D5DB] bg-white p-3 text-left shadow-[0_12px_36px_rgba(0,0,0,0.24)]">
+                  <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-l border-t border-[#D1D5DB] bg-white" />
+                  <div className="relative flex items-start gap-2">
+                    <p className="flex-1 text-[14px] leading-snug text-[#374151]">Registre apenas o dinheiro recebido pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.</p>
+                    <button type="button" onClick={() => setActiveInfo(null)} aria-label="Fechar informação" className="min-h-[28px] min-w-[28px] -mr-1 -mt-1 text-[20px] leading-none text-[#6B7280]">×</button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div className="w-full flex items-center justify-between gap-2">
               <button
