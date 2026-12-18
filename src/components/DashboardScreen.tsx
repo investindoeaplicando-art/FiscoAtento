@@ -52,8 +52,8 @@ export function DashboardScreen({
     el.style.height = 'auto';
     const fullHeight = el.scrollHeight;
 
-    // 5 linhas * 20px (leading-[20px]) + tolerância de 2px
-    const fiveLineLimit = 100;
+    // 5 linhas * 22px (leading-[22px]) + tolerância de 2px
+    const fiveLineLimit = 110;
     const overflowsFiveLines = fullHeight > fiveLineLimit + 2;
     setHasOverflow(overflowsFiveLines);
 
@@ -64,7 +64,7 @@ export function DashboardScreen({
     if (isDescriptionExpanded) {
       el.style.height = `${fullHeight}px`;
     } else {
-      const minTwoLines = 40;
+      const minTwoLines = 44;
       const clampedHeight = Math.min(Math.max(fullHeight, minTwoLines), fiveLineLimit);
       el.style.height = `${clampedHeight}px`;
     }
@@ -180,14 +180,14 @@ export function DashboardScreen({
       </header>
 
       {/* Corpo rigorosamente centralizado */}
-      <main className="flex-1 overflow-y-auto mobile-scroll px-4 pt-3 pb-4 flex flex-col items-center justify-between gap-2.5">
-        <div className="w-full flex flex-col items-center gap-2.5">
+      <main className="flex-1 min-h-0 overflow-y-auto mobile-scroll px-3 pt-2 pb-2 flex flex-col items-center justify-between gap-2">
+        <div className="w-full flex flex-col items-center gap-2">
           {/* 1. Termômetro Fiscal */}
           <section
             aria-label={`Termômetro Fiscal ${fiscalYear}`}
-            className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-4 py-3 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
+            className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2 shadow-[0_2px_10px_-3px_rgba(17,24,39,0.06)] text-center"
           >
-            <p className="text-[14px] font-bold text-[#111827]">
+            <p className="text-[16px] font-bold text-[#111827]">
               Recebimentos registrados em {fiscalYear}
             </p>
 
@@ -195,7 +195,7 @@ export function DashboardScreen({
               {formatBRL(totalAnnual)}
             </p>
 
-            <p className="text-[12px] text-[#6B7280] tabular-nums mt-0.5">
+            <p className="text-[14px] text-[#6B7280] tabular-nums mt-0.5">
               {annualLimit == null ? 'Limite de referência ainda não cadastrado para este ano' : `Referência legal anual: menos de ${formatBRL(annualLimit)}`}
             </p>
 
@@ -242,7 +242,7 @@ export function DashboardScreen({
               </div>
             </div>
 
-            <p className="text-[12px] font-medium text-[#4B5563] tabular-nums">
+            <p className="text-[14px] font-medium text-[#4B5563] tabular-nums">
               <span>{formatPercentPT(rawPercent)}% utilizado</span>
               <span aria-hidden="true" className="mx-1.5 text-[#D1D5DB]">
                 ·
@@ -250,62 +250,35 @@ export function DashboardScreen({
               <span>Margem livre: {formatBRL(freeMargin)}</span>
             </p>
 
-            {isWarning && (
-              <p className="text-[12px] font-semibold text-amber-700 mt-1.5">
-                Atenção preventiva: você já utilizou 50% da referência anual. Acompanhe seus próximos recebimentos.
+            {alertStage !== 'none' && (
+              <p className={`mt-1.5 text-[14px] leading-snug font-semibold ${isExceeded || isHighAlert ? 'text-red-700' : isCritical ? 'text-orange-700' : 'text-amber-700'}`}>
+                {isWarning && 'Atenção: você chegou a 50% da referência anual. Confira sua situação.'}
+                {isCritical && 'Atenção reforçada: você chegou a 75% da referência anual. Confira sua situação.'}
+                {isHighAlert && !isExceeded && 'Alerta importante: você chegou a 80% da referência anual. Confira sua situação agora.'}
+                {isExceeded && `Referência anual atingida ou ultrapassada em ${formatBRL(exceededAmount)}. Confira sua situação antes de decidir.`}
               </p>
             )}
 
-            {isCritical && (
-              <p className="text-[12px] font-semibold text-red-600 mt-1.5">
-                Alerta: você já utilizou 70% da referência anual. Confira as orientações aplicáveis à sua atividade.
-              </p>
-            )}
-
-            <div className="mt-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 text-left">
-              <p className="text-[13px] font-bold text-[#111827]">Vamos conferir sua situação</p>
-              <p className="mt-1 text-[11px] text-[#6B7280]">Atividade: {profession || "não informada"}</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#4B5563]">Responda algumas perguntas simples. O Fisco Atento vai usar suas respostas e os recebimentos registrados para orientar você.</p>
-              <button type="button" onClick={onOpenAssessment} className="mt-2 min-h-[42px] w-full rounded-xl bg-[#D4AF37] px-4 text-[13px] font-bold text-[#111827]">Verificar minha situação</button>
+            <div className="mt-2 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={onOpenAssessment}
+                className="min-h-[38px] px-4 rounded-full border border-[#D4AF37] bg-[#FFFDF5] text-[14px] font-bold text-[#6B4D00] hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
+              >
+                Conferir minha situação
+              </button>
             </div>
-
-            {isHighAlert && !isExceeded && (
-              <p className="text-[12px] font-semibold text-red-600 mt-1.5">Alerta importante: você já utilizou 85% da referência anual. Procure orientação antes de tomar decisões sobre sua atividade.</p>
-            )}
-
-            {isExceeded && (
-              <p className="text-[12px] font-semibold text-red-600 mt-1.5 tabular-nums">
-                Referência anual atingida ou ultrapassada em {formatBRL(exceededAmount)}. Isso não determina, sozinho, a obrigação de abrir CNPJ; verifique os demais requisitos.
-              </p>
-            )}
-
-            {isExceeded && (
-              <div role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-left">
-                <p className="text-[13px] font-bold text-red-800">O que fazer agora?</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-red-800">
-                  Não conclua que precisa abrir uma empresa apenas por este valor. O enquadramento também depende da ocupação e de outros requisitos. Confira a orientação oficial antes de tomar uma decisão.
-                </p>
-                <a
-                  href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 inline-flex min-h-[36px] items-center text-[12px] font-bold text-red-900 underline underline-offset-2"
-                >
-                  Consultar orientações da Receita Federal
-                </a>
-              </div>
-            )}
           </section>
 
           {/* 2. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
           <div className="w-full bg-white border border-[#E2E5EA] rounded-2xl px-3 py-2 shadow-[0_2px_8px_-3px_rgba(17,24,39,0.05)] flex flex-col items-center text-center">
             <label
               htmlFor="amount-input"
-              className="text-[13px] font-bold text-[#111827] mb-1"
+              className="text-[16px] font-bold text-[#111827] mb-1"
             >
               Valor recebido
             </label>
-            <p className="mb-1 text-[10px] leading-snug text-[#6B7280]">
+            <p className="mb-1 text-[13px] leading-snug text-[#6B7280]">
               Informe somente o que recebeu pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.
             </p>
 
@@ -323,7 +296,7 @@ export function DashboardScreen({
                 onClick={() => amountInputRef.current?.focus()}
                 className="flex-1 flex items-center justify-center gap-1.5 cursor-text min-h-[44px]"
               >
-                <span className="font-display font-bold text-[18px] text-[#4B5563] select-none">
+                <span className="font-display font-bold text-[20px] text-[#4B5563] select-none">
                   R$
                 </span>
                 <input
@@ -337,7 +310,7 @@ export function DashboardScreen({
                   onChange={(e) => handleAmountChange(e.target.value)}
                   onBlur={handleAmountBlur}
                   style={{ width: `${Math.max(4, (displayInputValue || '0,00').length + 0.4)}ch` }}
-                  className="font-display font-extrabold text-[24px] text-[#111827] tabular-nums bg-transparent text-center focus:outline-none placeholder:text-[#9CA3AF]"
+                  className="font-display font-extrabold text-[26px] text-[#111827] tabular-nums bg-transparent text-center focus:outline-none placeholder:text-[#9CA3AF]"
                 />
               </div>
 
