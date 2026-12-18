@@ -264,6 +264,7 @@ export function DashboardScreen({
 
             <div className="mt-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 text-left">
               <p className="text-[13px] font-bold text-[#111827]">Vamos conferir sua situação</p>
+              <p className="mt-1 text-[11px] text-[#6B7280]">Atividade: {profession || "não informada"}</p>
               <p className="mt-1 text-[12px] leading-relaxed text-[#4B5563]">Responda algumas perguntas simples. O Fisco Atento vai usar suas respostas e os recebimentos registrados para orientar você.</p>
               <button type="button" onClick={onOpenAssessment} className="mt-2 min-h-[42px] w-full rounded-xl bg-[#D4AF37] px-4 text-[13px] font-bold text-[#111827]">Verificar minha situação</button>
             </div>
