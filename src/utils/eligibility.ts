@@ -3,8 +3,8 @@ import type { ProfessionReviewStatus } from '../data/professionCatalog';
 export type EligibilityResultCode =
   | 'nano_eligible'
   | 'mei_already'
-  | 'pfae_required'
-  | 'not_nano_review_required'
+  | 'requirements_review_required'
+  | 'revenue_limit_reached'
   | 'activity_review_required'
   | 'missing_data';
 
@@ -72,7 +72,7 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
     || input.multipleEstablishments === true
   ) {
     return result(
-      'not_nano_review_required',
+      'requirements_review_required',
       'Precisamos conferir sua situação',
       'Uma das suas respostas impede o enquadramento como nanoempreendedor. Isso não significa, por si só, que você precise abrir uma empresa ou fazer um CNPJ. Procure orientação para saber qual cadastro se aplica ao seu trabalho.',
     );
@@ -107,7 +107,7 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
 
   if (assessedRevenue >= input.annualLimit) {
     return result(
-      'not_nano_review_required',
+      'revenue_limit_reached',
       'Seus recebimentos chegaram ao limite',
       'Pelo valor informado, você não atende ao limite de receita do nanoempreendedor. Isso não significa, sozinho, que precise abrir uma empresa ou fazer um CNPJ. Procure orientação para conferir como regularizar sua atividade.',
     );
@@ -115,7 +115,7 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
 
   return result(
     'nano_eligible',
-    'Você atende aos requisitos de nanoempreendedor',
-    'Com a atividade identificada, as respostas informadas e a receita registrada abaixo da metade do limite anual do MEI, você está dispensado do CNPJ técnico para fins de IBS e CBS enquanto continuar atendendo a essas condições e não optar pelo regime regular.',
+    'Sua situação está dentro das condições verificadas',
+    'Pelas respostas e pelos recebimentos informados, você está dentro das condições verificadas nesta análise. Continue registrando tudo o que receber e mantenha seus dados atualizados.',
   );
 }
