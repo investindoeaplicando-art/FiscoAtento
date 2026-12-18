@@ -156,6 +156,10 @@ export default function App() {
           isOpen={isProfessionInfoOpen}
           onClose={() => setIsProfessionInfoOpen(false)}
           profession={profession}
+          onChangeProfession={() => {
+            setIsProfessionInfoOpen(false);
+            setIsProfessionModalOpen(true);
+          }}
         />
 
         <EligibilityAssessmentModal
