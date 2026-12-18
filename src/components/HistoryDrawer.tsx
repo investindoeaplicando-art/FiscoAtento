@@ -71,7 +71,7 @@ export function HistoryDrawer({
             className="w-full flex items-center justify-between gap-3 text-left group cursor-pointer"
           >
             <div className="min-w-0">
-              <span className="block text-[12px] font-medium text-[#6B7280]">
+              <span className="block text-[18px] font-medium text-[#6B7280]">
                 Atividade profissional
               </span>
               <span className="block font-display font-bold text-[16px] text-[#111827] truncate mt-0.5">
@@ -79,35 +79,35 @@ export function HistoryDrawer({
               </span>
             </div>
 
-            <span className="flex items-center gap-1 text-[13px] font-semibold text-[#B8860B] group-hover:text-[#9A6F08] shrink-0">
+            <span className="flex items-center gap-1 text-[16px] font-semibold text-[#B8860B] group-hover:text-[#9A6F08] shrink-0">
               <span>Alterar</span>
               <ChevronRight className="w-4 h-4" />
             </span>
           </button>
 
           <div className="mt-2.5 pt-2.5 border-t border-[#F3F4F6]">
-            <p className="text-[12px] leading-relaxed text-[#4B5563]">Sua atividade está registrada. O Fisco Atento pode ajudar a conferir sua situação com algumas perguntas simples.</p>
+            <p className="text-[18px] leading-relaxed text-[#4B5563]">Sua atividade está registrada. O Fisco Atento pode ajudar a conferir sua situação com algumas perguntas simples.</p>
           </div>
-          <p className="text-[11px] leading-relaxed text-[#6B7280] mt-2">Seus registros ficam salvos neste aparelho. Evite limpar os dados do navegador para não perder seu histórico.</p>
+          <p className="text-[17px] leading-relaxed text-[#6B7280] mt-2">Seus registros ficam salvos neste aparelho. Evite limpar os dados do navegador para não perder seu histórico.</p>
         </section>
 
         {/* 3. Lista de Histórico de Serviços Prestados */}
         <section aria-label="Histórico de serviços prestados">
           <div className="flex items-center justify-between px-1 mb-2.5">
-            <h3 className="font-display font-bold text-[14px] text-[#111827]">
+            <h3 className="font-display font-bold text-[17px] text-[#111827]">
               Histórico de serviços
             </h3>
-            <span className="text-[12px] text-[#6B7280] tabular-nums">
+            <span className="text-[18px] text-[#6B7280] tabular-nums">
               {entries.length} {entries.length === 1 ? 'registro' : 'registros'}
             </span>
           </div>
 
           {entries.length === 0 ? (
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 text-center">
-              <p className="text-[14px] font-medium text-[#4B5563]">
+              <p className="text-[17px] font-medium text-[#4B5563]">
                 Nenhum serviço registrado ainda.
               </p>
-              <p className="text-[12px] text-[#6B7280] mt-1">
+              <p className="text-[18px] text-[#6B7280] mt-1">
                 Seus lançamentos aparecerão aqui em ordem cronológica.
               </p>
             </div>
@@ -115,13 +115,13 @@ export function HistoryDrawer({
             <ul className="bg-white border border-[#E5E7EB] rounded-2xl divide-y divide-[#F3F4F6] overflow-hidden">
               {Object.entries(entriesByYear).map(([year, yearEntries]) => (
                 <Fragment key={year}>
-                  <li className="bg-[#F8F9FA] px-4 py-2 text-[12px] font-bold text-[#4B5563]">
+                  <li className="bg-[#F8F9FA] px-4 py-2 text-[18px] font-bold text-[#4B5563]">
                     Exercício {year}
                   </li>
                   {yearEntries.map((entry) => (
                 <li key={entry.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-medium text-[#6B7280] truncate">
+                    <p className="text-[18px] font-medium text-[#6B7280] truncate">
                       <span className="text-[#111827] font-semibold">{entry.profession}</span>
                       <span aria-hidden="true" className="mx-1.5 text-[#D1D5DB]">
                         ·
@@ -134,7 +134,7 @@ export function HistoryDrawer({
                     </p>
 
                     {entry.description && (
-                      <p className="text-[13px] text-[#4B5563] mt-1.5 whitespace-pre-line break-words leading-relaxed">
+                      <p className="text-[16px] text-[#4B5563] mt-1.5 whitespace-pre-line break-words leading-relaxed">
                         {entry.description}
                       </p>
                     )}
