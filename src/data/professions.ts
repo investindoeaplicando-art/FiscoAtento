@@ -56,7 +56,6 @@ const RAW_PROFESSIONS = [
   'Comerciante de calçados',
   'Pintor de parede',
   'Pintor de automóveis',
-  'Gesseiro',
   'Pastilheiro',
   'Artesão em madeira',
   'Artesão em cerâmica',
@@ -67,7 +66,7 @@ const RAW_PROFESSIONS = [
   'Assentador de pisos',
 ];
 
-export const PROFESSIONS: string[] = [...RAW_PROFESSIONS].sort((a, b) =>
+export const PROFESSIONS: string[] = Array.from(new Set(RAW_PROFESSIONS)).sort((a, b) =>
   a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })
 );
 
@@ -129,7 +128,6 @@ const PROFESSION_KEYWORDS: Record<string, string[]> = {
   'Comerciante de calçados': ['chinelo', 'chinelos', 'sapato', 'tenis', 'calçado'],
   'Pintor de parede': ['parede', 'casa', 'residencial', 'edificio'],
   'Pintor de automóveis': ['carro', 'automotivo', 'veiculo', 'funilaria'],
-  Gesseiro: ['gesso', 'drywall', 'forro', 'sanca'],
   Pastilheiro: ['pastilha', 'revestimento', 'azulejo'],
   'Artesão em madeira': ['artesanato madeira', 'escultura madeira', 'arte em madeira'],
   'Artesão em cerâmica': ['artesanato ceramica', 'vaso ceramica', 'ceramista'],
