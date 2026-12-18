@@ -226,7 +226,7 @@ export function EligibilityAssessmentModal({
 
   if (!isOpen) return null;
 
-  const currentQuestion = questions[Math.min(step, questions.length - 1)];
+  const currentQuestion = questions[Math.min(step, questions.length - 1)] ?? questions[0]!;
   const hasBlocker = answers.participatesInCompany === true || answers.multipleEstablishments === true;
   const otherRevenue = answers.hasOtherActivity === true
     ? Number(answers.otherActivityRevenue.replace(',', '.'))
