@@ -90,6 +90,18 @@ export default function App() {
     []
   );
 
+  // Separa a receita da atividade selecionada das demais atividades já registradas.
+  // Isso permite aplicar a regra especial de 25% somente à receita de transporte/entrega,
+  // sem reduzir indevidamente a receita de outros trabalhos.
+  const selectedActivityAnnualRevenue = useMemo(
+    () => calculateAnnualRecordedRevenue(
+      entries.filter((entry) => entry.profession === profession),
+      ANNUAL_FISCAL_YEAR,
+    ),
+    [entries, profession],
+  );
+  const otherRecordedAnnualRevenue = Math.max(0, totalAnnual - selectedActivityAnnualRevenue);
+
   function handleStartOnboarding() {
     try {
       window.localStorage.setItem(STORAGE_KEYS.ONBOARDED, 'true');
@@ -155,7 +167,8 @@ export default function App() {
           isOpen={isAssessmentOpen}
           onClose={() => setIsAssessmentOpen(false)}
           profession={profession}
-          annualRevenue={totalAnnual}
+          annualRevenue={selectedActivityAnnualRevenue}
+          otherRecordedRevenue={otherRecordedAnnualRevenue}
           annualLimit={annualLimit}
           fiscalYear={ANNUAL_FISCAL_YEAR}
         />
