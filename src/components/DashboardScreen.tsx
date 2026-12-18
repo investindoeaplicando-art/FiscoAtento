@@ -51,7 +51,7 @@ export function DashboardScreen({
   })();
   const assessmentCompleted = Boolean(
     assessmentAnswers &&
-    ['optedMei', 'participatesInCompany', 'multipleEstablishments', 'assignsLabor', 'tooManyEmployees']
+    ['optedMei', 'participatesInCompany', 'multipleEstablishments', 'assignsLabor', 'tooManyEmployees', 'allRevenueRecorded']
       .every((key) => typeof assessmentAnswers[key] === 'boolean')
   );
 
