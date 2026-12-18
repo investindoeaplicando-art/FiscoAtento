@@ -178,9 +178,9 @@ export function DashboardScreen({
             onClick={onOpenProfessionInfo}
             disabled={!profession}
             aria-label={profession ? `Ver informações sobre ${profession}` : 'Atividade não selecionada'}
-            className="min-h-[40px] max-w-[145px] px-2 flex items-center gap-1 rounded-lg text-[#6B4D00] hover:bg-amber-50 disabled:opacity-50 disabled:cursor-default"
+            className="min-h-[40px] max-w-[105px] sm:max-w-[145px] px-1 sm:px-2 flex items-center gap-1 rounded-lg text-[#6B4D00] hover:bg-amber-50 disabled:opacity-50 disabled:cursor-default"
           >
-            <span className="truncate text-[14px] font-semibold">{profession || 'Atividade'}</span>
+            <span className="truncate text-[12px] sm:text-[14px] font-semibold">{profession || 'Atividade'}</span>
             <Info className="w-4 h-4 shrink-0" />
           </button>
 
