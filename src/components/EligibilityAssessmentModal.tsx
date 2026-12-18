@@ -189,7 +189,7 @@ export function EligibilityAssessmentModal({
     }
 
     return list;
-  }, [review.status, detailOptions, answers.hasOtherActivity]);
+  }, [profession, review.status, detailOptions, answers.hasOtherActivity]);
 
   useEffect(() => {
     if (loadedForKey !== storageKey) return;
