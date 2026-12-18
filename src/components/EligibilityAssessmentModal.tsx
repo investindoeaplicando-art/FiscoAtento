@@ -171,7 +171,7 @@ export function EligibilityAssessmentModal({
     }
 
     if (answers.hasOtherActivity === null) list.push({ key: 'hasOtherActivity', kind: 'yesno', title: 'Você também ganha dinheiro com outro trabalho por conta própria?', help: 'Essa resposta fica no seu perfil e não será perguntada novamente em cada atividade.' });
-    if (answers.hasOtherActivity === true && !answers.otherActivityRevenue.trim()) list.push({ key: 'otherActivityRevenue', kind: 'amount', title: 'Quanto recebeu neste ano com os outros trabalhos?', help: 'Informe somente o valor que ainda não está registrado no Fisco Atento.' });
+    if (answers.hasOtherActivity === true) list.push({ key: 'otherActivityRevenue', kind: 'amount', title: 'Quanto recebeu neste ano com os outros trabalhos?', help: 'Informe somente o valor que ainda não está registrado no Fisco Atento.' });
 
     return list;
   }, [profession, review.status, detailOptions, answers.optedMei, answers.participatesInCompany, answers.multipleEstablishments, answers.selectedDetail, answers.specialRevenueRule, answers.hasOtherActivity, answers.otherActivityRevenue]);
