@@ -17,7 +17,7 @@ test('exige detalhe quando o nome popular abrange mais de uma ocupação', () =>
 test('não transforma atividade ainda não conferida em permitida ou proibida', () => {
   const review = getProfessionReview('Designer');
   assert.equal(review.status, 'not_reviewed');
-  assert.match(review.note, /não significa que ela esteja permitida nem que seja proibida/);
+  assert.match(review.note, /não vai presumir que ela esteja permitida nem que seja proibida/);
 });
 
 test('a busca do nome da atividade ignora diferenças de maiúsculas', () => {
