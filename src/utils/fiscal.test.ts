@@ -62,11 +62,11 @@ describe('faixas dos alertas preventivos', () => {
   it('inicia atenção preventiva exatamente em 50%', () => {
     assert.equal(getFiscalAlertStage(limit * 0.5, limit), 'warning');
   });
-  it('muda para alerta intermediário exatamente em 70%', () => {
-    assert.equal(getFiscalAlertStage(limit * 0.7, limit), 'critical');
+  it('muda para alerta intermediário exatamente em 75%', () => {
+    assert.equal(getFiscalAlertStage(limit * 0.75, limit), 'critical');
   });
-  it('muda para alerta importante exatamente em 85%', () => {
-    assert.equal(getFiscalAlertStage(limit * 0.85, limit), 'high');
+  it('muda para alerta importante exatamente em 80%', () => {
+    assert.equal(getFiscalAlertStage(limit * 0.8, limit), 'high');
   });
   it('considera referência atingida exatamente em 100%', () => {
     assert.equal(getFiscalAlertStage(limit, limit), 'exceeded');
