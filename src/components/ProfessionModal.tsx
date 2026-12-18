@@ -76,7 +76,7 @@ export function ProfessionModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar profissão (ex: Eletricista, Designer)..."
-              className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-[14px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#D4AF37]"
+              className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-[17px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#D4AF37]"
             />
             {query && (
               <button
@@ -91,7 +91,7 @@ export function ProfessionModal({
           </div>
         </div>
 
-        <p className="px-5 pb-2 text-[11px] leading-relaxed text-[#6B7280] bg-[#F8F9FA]">
+        <p className="px-5 pb-2 text-[17px] leading-relaxed text-[#6B7280] bg-[#F8F9FA]">
           O Fisco Atento confere as ocupações no Anexo XI. Quando o nome popular abranger mais de um serviço, faremos uma pergunta para identificar a atividade correta.
         </p>
 
@@ -99,10 +99,10 @@ export function ProfessionModal({
         <div className="flex-1 overflow-y-auto mobile-scroll divide-y divide-[#F3F4F6] px-2 pb-6">
           {filtered.length === 0 ? (
             <div className="py-10 px-4 text-center">
-              <p className="text-[14px] font-medium text-[#4B5563]">
+              <p className="text-[17px] font-medium text-[#4B5563]">
                 Não encontramos uma correspondência cadastrada para "{query}".
               </p>
-              <p className="text-[12px] text-[#6B7280] mt-1">
+              <p className="text-[18px] text-[#6B7280] mt-1">
                 Você pode informar essa atividade. O Fisco Atento vai mantê-la como não verificada até conseguir relacioná-la com segurança a uma ocupação oficial.
               </p>
               {query.trim().length >= 2 && (
@@ -112,7 +112,7 @@ export function ProfessionModal({
                     onSelect(query.trim());
                     onClose();
                   }}
-                  className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[13px] font-semibold text-[#111827]"
+                  className="mt-4 min-h-[44px] px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] text-[16px] font-semibold text-[#111827]"
                 >
                   Informar esta atividade
                 </button>
@@ -121,7 +121,7 @@ export function ProfessionModal({
                 href="https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-block text-[12px] font-semibold text-[#8A6500] underline underline-offset-2"
+                className="mt-3 inline-block text-[18px] font-semibold text-[#8A6500] underline underline-offset-2"
               >
                 Consultar Anexo XI oficial
               </a>
@@ -143,7 +143,7 @@ export function ProfessionModal({
                       : 'text-[#111827] hover:bg-[#F8F9FA]'
                   }`}
                 >
-                  <span className="text-[15px]">{item}</span>
+                  <span className="text-[18px]">{item}</span>
                   {isSelected && <Check className="w-4 h-4 text-[#B8860B] shrink-0" />}
                 </button>
               );
