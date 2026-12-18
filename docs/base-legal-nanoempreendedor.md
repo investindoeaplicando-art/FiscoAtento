@@ -10,7 +10,7 @@ A orientação institucional da Receita Federal (Guia CNPJ para Pessoas Físicas
 3. Não pode incorrer nos impedimentos legais aplicáveis à opção pelo MEI.
 4. Deve exercer atividade que conste entre as ocupações autorizadas ao MEI, no Anexo XI da Resolução CGSN nº 140/2018.
 
-A verificação da ocupação não pode ser feita apenas por semelhança textual ou por uma classificação CBO. É necessário relacionar a atividade efetivamente exercida à ocupação oficial e ao CNAE correspondente no Anexo XI vigente.
+A verificação da ocupação não pode ser feita apenas por semelhança textual ou por uma classificação CBO. É necessário relacionar a atividade efetivamente exercida à ocupação oficial descrita na primeira coluna do Anexo XI vigente. O CNAE é informação auxiliar: a Receita orienta que não se considere permitida uma ocupação apenas porque seu CNAE aparece na tabela.
 
 ## Catálogo inicial de ocupações
 
@@ -24,7 +24,15 @@ O catálogo distingue três situações:
 
 A correspondência deve considerar a primeira coluna do Anexo XI (ocupação), não apenas o CNAE. A Receita Federal alerta que um mesmo CNAE pode abranger ocupações que não estão todas autorizadas. Sinônimos e palavras-chave servem para busca, mas não comprovam enquadramento.
 
-A indicação `listed` confirma somente que a ocupação foi localizada no Anexo XI. Ela **não confirma elegibilidade ao nanoempreendedor**, que ainda depende de receita e dos demais requisitos legais. O catálogo é uma primeira conferência e precisa ser ampliado, versionado e revisado sempre que o Anexo XI mudar.
+A indicação `listed` é um estado interno do catálogo e não deve ser apresentada como resultado ao usuário. Ela confirma somente que a ocupação oficial foi localizada. Não confirma elegibilidade ao nanoempreendedor, que ainda depende de receita e dos demais requisitos legais. O catálogo é uma primeira conferência e precisa ser ampliado, versionado e revisado sempre que o Anexo XI mudar.
+
+## Questionário inicial de verificação
+
+O primeiro fluxo guiado foi implementado em `src/components/EligibilityAssessmentModal.tsx`. Ele pergunta, em linguagem simples, sobre: opção pelo MEI; participação como titular, sócio ou administrador de outra empresa; existência de mais de um estabelecimento; cessão/colocação de mão de obra à disposição de contratante; e quantidade de empregados conforme o limite vigente no ano de referência.
+
+As respostas são armazenadas localmente no aparelho. Uma resposta positiva é tratada como ponto que exige conferência, não como decisão jurídica automática. Mesmo quando todas as respostas forem negativas, o aplicativo não declara enquadramento: ainda é necessário validar a ocupação efetivamente exercida no Anexo XI, considerar toda a receita bruta da atividade (inclusive valores não lançados no aplicativo) e revisar eventuais particularidades legais.
+
+O questionário não decide obrigação de inscrição no CNPJ técnico. O Guia CNPJ para Pessoas Físicas, versão 1.2, distingue a inscrição cadastral PFAE do MEI e informa que o nanoempreendedor está dispensado da inscrição até 31/12/2028, ressalvadas hipóteses específicas, como opção pelo regime regular do IBS/CBS. O resultado do questionário deve ser entendido apenas como triagem inicial.
 
 ## Referências anuais usadas pelo protótipo
 
@@ -59,7 +67,7 @@ O protótipo não aplica proporcionalidade de limite automaticamente. A regra es
 ## Fontes oficiais
 
 - Receita Federal — Guia CNPJ para Pessoas Físicas, versão 1.2 (dezembro de 2026): https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica/cnpj_para_pessoas_fisicas_guia_perguntas_respostas_1.2.pdf
-- Receita Federal — Anexo XI da Resolução CGSN nº 140/2018, ocupações permitidas ao MEI: https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=58961
+- Receita Federal — Anexo XI da Resolução CGSN nº 140/2018, ocupações permitidas ao MEI: https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=59531
 - Receita Federal/Simples Nacional — Anexo XI em PDF (Tabela A e Tabela B): https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/anexo_xi.pdf
 - Receita Federal — Manual de Desenquadramento do SIMEI, orientação para conferir a coluna “ocupação”: https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/Manual_Desenquadramento_SIMEI.pdf
 - LC nº 214/2025 compilada: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm
@@ -69,7 +77,8 @@ O protótipo não aplica proporcionalidade de limite automaticamente. A regra es
 ## Pendências antes de declarar o motor fiscal pronto
 
 1. Completar a conferência de todas as atividades oferecidas no seletor e importar/versionar o Anexo XI oficial completo, com CNAEs, descrições e aliases populares.
-2. Criar fluxo de perguntas sobre os impedimentos legais, sem coletar dados pessoais desnecessários.
-3. Fazer revisão jurídica/contábil das regras e datas de vigência, inclusive da regra de 25%.
-4. Implementar atualização controlada do catálogo e das regras, com fonte, data de vigência, revisão e testes.
-5. Não exibir resultado conclusivo de elegibilidade enquanto qualquer requisito estiver desconhecido ou não validado.
+2. Completar e validar o questionário com todos os impedimentos aplicáveis, regras especiais e linguagem testada com usuários; as perguntas atuais são apenas uma triagem inicial.
+3. Implementar a conferência automática da receita bruta total, incluindo outras atividades e regras especiais, sem depender apenas dos lançamentos do aplicativo.
+4. Fazer revisão jurídica/contábil das regras e datas de vigência, inclusive da regra de 25%.
+5. Implementar atualização controlada do catálogo e das regras, com fonte, data de vigência, revisão e testes.
+6. Não exibir resultado conclusivo de elegibilidade enquanto qualquer requisito estiver desconhecido ou não validado.
