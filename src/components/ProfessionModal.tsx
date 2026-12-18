@@ -75,7 +75,7 @@ export function ProfessionModal({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Digite sua atividade...")
+              placeholder="Digite sua atividade..."
               className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-[17px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#D4AF37]"
             />
             {query && (
