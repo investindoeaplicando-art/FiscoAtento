@@ -52,6 +52,19 @@ const RAW_PROFESSIONS = [
   'Técnico de informática',
   'Tradutor',
   'Vidraceiro',
+  'Vendedor ambulante de alimentos',
+  'Comerciante de calçados',
+  'Pintor de parede',
+  'Pintor de automóveis',
+  'Gesseiro',
+  'Pastilheiro',
+  'Artesão em madeira',
+  'Artesão em cerâmica',
+  'Artesão em couro',
+  'Artesão de bijuterias',
+  'Costureira sob medida',
+  'Costureira de roupas',
+  'Assentador de pisos',
 ];
 
 export const PROFESSIONS: string[] = [...RAW_PROFESSIONS].sort((a, b) =>
@@ -112,6 +125,19 @@ const PROFESSION_KEYWORDS: Record<string, string[]> = {
   'Técnico de informática': ['computador', 'notebook', 'pc', 'celular', 'formatacao', 'ti'],
   Tradutor: ['traducao', 'ingles', 'espanhol', 'idioma', 'texto'],
   Vidraceiro: ['vidro', 'box', 'espelho', 'blindex', 'janela'],
+  'Vendedor ambulante de alimentos': ['pastel', 'pastel na rua', 'cachorro quente', 'pipoca', 'lanche ambulante', 'comida na rua'],
+  'Comerciante de calçados': ['chinelo', 'chinelos', 'sapato', 'tenis', 'calçado'],
+  'Pintor de parede': ['parede', 'casa', 'residencial', 'edificio'],
+  'Pintor de automóveis': ['carro', 'automotivo', 'veiculo', 'funilaria'],
+  Gesseiro: ['gesso', 'drywall', 'forro', 'sanca'],
+  Pastilheiro: ['pastilha', 'revestimento', 'azulejo'],
+  'Artesão em madeira': ['artesanato madeira', 'escultura madeira', 'arte em madeira'],
+  'Artesão em cerâmica': ['artesanato ceramica', 'vaso ceramica', 'ceramista'],
+  'Artesão em couro': ['artesanato couro', 'bolsa couro', 'arte couro'],
+  'Artesão de bijuterias': ['bijuteria', 'bijuterias', 'colar', 'pulseira artesanal'],
+  'Costureira sob medida': ['roupa sob medida', 'alfaiataria', 'vestido sob medida'],
+  'Costureira de roupas': ['costura produção', 'confecção roupas', 'roupa pronta'],
+  'Assentador de pisos': ['assentador', 'piso', 'porcelanato', 'revestimento', 'azulejo'],
 };
 
 export function normalizeText(value: string): string {
