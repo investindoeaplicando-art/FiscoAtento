@@ -12,6 +12,7 @@ type Answers = {
   selectedDetail: string;
   hasOtherActivity: YesNo;
   otherActivityRevenue: string;
+  specialRevenueRule: YesNo;
 };
 
 const STORAGE_PREFIX = 'fisco_atento_assessment_v2:';
@@ -39,6 +40,29 @@ const DETAIL_OPTIONS: Record<string, { value: string; label: string }[]> = {
     { value: 'Pastilheiro', label: 'Aplico pastilhas' },
     { value: 'Outro tipo de instalação de piso', label: 'Outro tipo de instalação' },
   ],
+  Eletricista: [
+    { value: 'Eletricista residencial e comercial', label: 'Faço instalações em casas e comércios' },
+    { value: 'Eletricista de automóveis', label: 'Faço serviços elétricos em veículos' },
+    { value: 'Outro tipo de serviço elétrico', label: 'Outro tipo de serviço elétrico' },
+  ],
+  Mecânico: [
+    { value: 'Mecânico de veículos', label: 'Conserto carros e outros veículos' },
+    { value: 'Mecânico de motocicletas', label: 'Conserto motos' },
+    { value: 'Outro tipo de mecânica', label: 'Outro tipo de mecânica' },
+  ],
+  Churrasqueiro: [
+    { value: 'Churrasqueiro ambulante', label: 'Trabalho como churrasqueiro ambulante' },
+    { value: 'Churrasqueiro em domicílio', label: 'Faço churrasco em casas e eventos' },
+    { value: 'Outro tipo de serviço', label: 'Outro tipo de serviço' },
+  ],
+  Serralheiro: [
+    { value: 'Serralheiro exceto esquadrias', label: 'Faço serviços de serralheria, exceto esquadrias' },
+    { value: 'Fabricação de esquadrias', label: 'Fabrico esquadrias' },
+  ],
+  Fotógrafo: [
+    { value: 'Fotógrafo de eventos e retratos', label: 'Faço fotos de pessoas, eventos e produtos' },
+    { value: 'Fotografia aérea ou submarina', label: 'Faço fotografia aérea ou submarina' },
+  ],
 };
 
 function emptyAnswers(): Answers {
@@ -49,6 +73,7 @@ function emptyAnswers(): Answers {
     selectedDetail: '',
     hasOtherActivity: null,
     otherActivityRevenue: '',
+    specialRevenueRule: null,
   };
 }
 
@@ -64,6 +89,7 @@ function readAnswers(profession: string): Answers {
       selectedDetail: typeof parsed.selectedDetail === 'string' ? parsed.selectedDetail : '',
       hasOtherActivity: typeof parsed.hasOtherActivity === 'boolean' ? parsed.hasOtherActivity : null,
       otherActivityRevenue: typeof parsed.otherActivityRevenue === 'string' ? parsed.otherActivityRevenue : '',
+      specialRevenueRule: typeof parsed.specialRevenueRule === 'boolean' ? parsed.specialRevenueRule : null,
     };
   } catch {
     return emptyAnswers();
@@ -76,11 +102,12 @@ interface EligibilityAssessmentModalProps {
   profession: string;
   annualRevenue: number;
   annualLimit: number | null;
+  otherRecordedRevenue: number;
   fiscalYear: number;
 }
 
 type Question =
-  | { key: 'optedMei' | 'participatesInCompany' | 'multipleEstablishments' | 'hasOtherActivity'; title: string; help: string; kind: 'yesno' }
+  | { key: 'optedMei' | 'participatesInCompany' | 'multipleEstablishments' | 'hasOtherActivity' | 'specialRevenueRule'; title: string; help: string; kind: 'yesno' }
   | { key: 'activityDetail'; title: string; help: string; kind: 'choice'; options: { value: string; label: string }[] }
   | { key: 'otherActivityRevenue'; title: string; help: string; kind: 'amount' };
 
@@ -90,6 +117,7 @@ export function EligibilityAssessmentModal({
   profession,
   annualRevenue,
   annualLimit,
+  otherRecordedRevenue,
   fiscalYear,
 }: EligibilityAssessmentModalProps) {
   const [answers, setAnswers] = useState<Answers>(() => readAnswers(profession));
@@ -130,6 +158,17 @@ export function EligibilityAssessmentModal({
         title: 'Qual opção descreve melhor o seu trabalho?',
         help: 'Escolha a opção mais parecida com o que você faz no dia a dia.',
         options: detailOptions,
+      });
+    }
+
+    if (profession === 'Motoboy/Entregador' || profession === 'Motorista de aplicativo') {
+      list.push({
+        key: 'specialRevenueRule',
+        kind: 'yesno',
+        title: profession === 'Motorista de aplicativo'
+          ? 'Você faz transporte particular de passageiros?'
+          : 'Você faz entrega de produtos ou mercadorias?',
+        help: 'A legislação considera apenas 25% do valor bruto recebido para essa atividade, quando se trata de transporte individual de passageiros ou entrega de bens.',
       });
     }
 
@@ -187,6 +226,8 @@ export function EligibilityAssessmentModal({
     multipleEstablishments: answers.multipleEstablishments,
     activityStatus: review.status,
     annualRevenue,
+    otherRecordedRevenue,
+    revenueFactor: answers.specialRevenueRule === true ? 0.25 : 1,
     annualLimit,
     hasOtherActivity: answers.hasOtherActivity,
     otherActivityRevenue: answers.hasOtherActivity === true && revenueInputValid ? otherRevenue : null,
@@ -213,7 +254,7 @@ export function EligibilityAssessmentModal({
     }
   }
 
-  function updateYesNo(key: 'optedMei' | 'participatesInCompany' | 'multipleEstablishments' | 'hasOtherActivity', value: boolean) {
+  function updateYesNo(key: 'optedMei' | 'participatesInCompany' | 'multipleEstablishments' | 'hasOtherActivity' | 'specialRevenueRule', value: boolean) {
     setAnswers((previous) => ({ ...previous, [key]: value }));
   }
 
@@ -257,7 +298,8 @@ export function EligibilityAssessmentModal({
           <div className="mb-4 rounded-xl bg-[#F8F9FA] p-3">
             <p className="text-[14px] text-[#6B7280]">Atividade informada</p>
             <p className="text-[16px] font-semibold text-[#111827]">{selectedProfession || 'Não informada'}</p>
-            <p className="mt-1 text-[13px] text-[#6B7280]">Receita registrada em {fiscalYear}: {formatBRL(annualRevenue)}</p>
+            <p className="mt-1 text-[13px] text-[#6B7280]">Receita registrada nesta atividade em {fiscalYear}: {formatBRL(annualRevenue)}</p>
+            {otherRecordedRevenue > 0 && <p className="text-[13px] text-[#6B7280]">Outras atividades registradas: {formatBRL(otherRecordedRevenue)}</p>}
             {annualLimit !== null && <p className="text-[13px] text-[#6B7280]">Referência do nanoempreendedor: menos de {formatBRL(annualLimit)}</p>}
           </div>
 
@@ -335,7 +377,7 @@ export function EligibilityAssessmentModal({
                 <p className="text-[14px] font-semibold text-[#111827]">O que foi considerado</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#4B5563]">
                   <li>Atividade: {selectedProfession}.</li>
-                  <li>Receita registrada no aplicativo e, se informada, receita de outras atividades ainda não lançadas.</li>
+                  <li>Receita registrada no aplicativo, incluindo outras atividades, e eventual ajuste legal de 25% para transporte de passageiros ou entrega de bens.</li>
                   <li>Regras sobre MEI, participação em empresa e quantidade de estabelecimentos.</li>
                 </ul>
               </div>
