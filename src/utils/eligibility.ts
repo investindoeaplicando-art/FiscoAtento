@@ -58,8 +58,6 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
     input.optedMei === null
     || input.participatesInCompany === null
     || input.multipleEstablishments === null
-    || input.hasOtherActivity === null
-    || (input.hasOtherActivity && input.otherActivityRevenue == null)
   ) {
     return result(
       'missing_data',
@@ -76,6 +74,17 @@ export function assessNanoEligibility(input: EligibilityInput): EligibilityResul
       'pfae_required',
       'Você não atende aos requisitos de nanoempreendedor',
       'A participação em outra empresa ou a existência de mais de um estabelecimento impede esse enquadramento. Como você exerce atividade econômica por conta própria, a inscrição como Pessoa Física com Atividade Econômica (CNPJ técnico) é necessária para as operações sujeitas ao IBS e à CBS.',
+    );
+  }
+
+  if (
+    input.hasOtherActivity === null
+    || (input.hasOtherActivity && input.otherActivityRevenue == null)
+  ) {
+    return result(
+      'missing_data',
+      'Falta uma informação',
+      'Responda à pergunta indicada para concluir a análise.',
     );
   }
 
