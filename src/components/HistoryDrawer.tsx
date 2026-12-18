@@ -57,10 +57,10 @@ export function HistoryDrawer({
       {/* Conteúdo rolável */}
       <div className="flex-1 overflow-y-auto mobile-scroll px-4 py-4 space-y-5">
                 {/* Lista de histórico de serviços prestados */}
-        <section aria-label="Histórico de serviços prestados">
+        <section aria-label="Histórico de recebimentos">
           <div className="flex items-center justify-between px-1 mb-2.5">
             <h3 className="font-display font-bold text-[17px] text-[#111827]">
-              Histórico de serviços
+              Histórico de recebimentos
             </h3>
             <span className="text-[18px] text-[#6B7280] tabular-nums">
               {entries.length} {entries.length === 1 ? 'registro' : 'registros'}
@@ -70,7 +70,7 @@ export function HistoryDrawer({
           {entries.length === 0 ? (
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 text-center">
               <p className="text-[17px] font-medium text-[#4B5563]">
-                Nenhum serviço registrado ainda.
+                Nenhum recebimento registrado ainda.
               </p>
               <p className="text-[18px] text-[#6B7280] mt-1">
                 Seus lançamentos aparecerão aqui em ordem cronológica.
@@ -86,22 +86,10 @@ export function HistoryDrawer({
                   {yearEntries.map((entry) => (
                 <li key={entry.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[18px] font-medium text-[#6B7280] truncate">
-                      <span className="text-[#111827] font-semibold">{entry.profession}</span>
-                      <span aria-hidden="true" className="mx-1.5 text-[#D1D5DB]">
-                        ·
-                      </span>
-                      <span className="tabular-nums">{formatEntryDate(entry.createdAt)}</span>
-                    </p>
-
-                    <p className="font-display font-bold text-[17px] text-[#111827] tabular-nums mt-1">
-                      {formatBRL(entry.amount)}
-                    </p>
-
-                    {entry.description && (
-                      <p className="text-[16px] text-[#4B5563] mt-1.5 whitespace-pre-line break-words leading-relaxed">
-                        {entry.description}
-                      </p>
+                    <p className="text-[15px] font-medium text-[#6B7280] tabular-nums">{formatEntryDate(entry.createdAt)}</p>
+                    <p className="font-display font-bold text-[17px] text-[#111827] tabular-nums mt-1">{formatBRL(entry.amount)}</p>
+                    {(entry.description || entry.profession) && (
+                      <p className="text-[16px] text-[#4B5563] mt-1.5 whitespace-pre-line break-words leading-relaxed">{entry.description || entry.profession}</p>
                     )}
                   </div>
 

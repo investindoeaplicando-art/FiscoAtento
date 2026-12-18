@@ -1,30 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Info, Menu, Minus, Plus } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
 import { getFiscalAlertStage } from '../utils/fiscal';
-import { getProfessionReview } from '../data/professionCatalog';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
 import { Logo } from './Logo';
 
 interface DashboardScreenProps {
-  profession: string;
   totalAnnual: number;
   fiscalYear: number;
   annualLimit: number | null;
   onOpenHistory: () => void;
-  onOpenAssessment: () => void;
   onRegisterEntry: (amount: number, description: string) => boolean;
 }
 
 const STEP_VALUE = 10;
 
 export function DashboardScreen({
-  profession,
   totalAnnual,
   fiscalYear,
   annualLimit,
   onOpenHistory,
-  onOpenAssessment,
   onRegisterEntry,
 }: DashboardScreenProps) {
   const [amount, setAmount] = useState<number>(0);
@@ -38,19 +33,6 @@ export function DashboardScreen({
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
   );
-  const [activeInfo, setActiveInfo] = useState<'profession' | 'amount' | null>(null);
-
-  const assessmentAnswers = (() => {
-    try {
-      const saved = window.localStorage.getItem('fisco_atento_profile_assessment_v1');
-      return saved ? JSON.parse(saved) as { version?: number; completed?: boolean; hasOtherActivity?: boolean; revenueYear?: number } : null;
-    } catch {
-      return null;
-    }
-  })();
-  const assessmentCompleted = assessmentAnswers?.version === 1 && assessmentAnswers.completed === true
-    && (assessmentAnswers.hasOtherActivity !== true || assessmentAnswers.revenueYear === fiscalYear);
-
   const amountInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dollarVideoRef = useRef<KeyedVideoHandle>(null);
@@ -178,89 +160,12 @@ export function DashboardScreen({
 
   return (
     <div className="relative flex-1 flex flex-col bg-[#EAECEF] overflow-hidden">
-      {/* Cabeçalho compacto: logo à esquerda (sem botão voltar) e menu sanduíche à direita */}
       <header className="h-14 px-4 bg-white border-b border-[#E2E5EA] flex items-center justify-between shrink-0">
         <Logo variant="compact" />
-
-        <div className="flex items-center gap-1 min-w-0">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setActiveInfo((current) => current === 'profession' ? null : 'profession')}
-              disabled={!profession}
-              aria-expanded={activeInfo === 'profession'}
-              aria-label={profession ? `Informações sobre ${profession}` : 'Atividade não selecionada'}
-              className="min-h-[40px] max-w-[150px] sm:max-w-[190px] px-1 sm:px-2 flex items-center gap-1 rounded-lg text-[#6B4D00] hover:bg-amber-50 disabled:opacity-50 disabled:cursor-default"
-            >
-              <span className="truncate text-[14px] sm:text-[15px] font-semibold">{profession || 'Atividade'}</span>
-              <Info className="w-[18px] h-[18px] shrink-0" />
-            </button>
-            {activeInfo === 'profession' && (
-              <div className="absolute top-[46px] right-0 z-[60] w-[min(320px,calc(100vw-28px))] rounded-2xl border border-[#D1D5DB] bg-white p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.24)]">
-                <span aria-hidden="true" className="absolute -top-2 right-[18px] h-4 w-4 rotate-45 border-l border-t border-[#D1D5DB] bg-white" />
-                <div className="relative">
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <p className="text-[16px] font-bold text-[#111827]">{profession}</p>
-                    <button type="button" onClick={() => setActiveInfo(null)} aria-label="Fechar informação" className="min-h-[30px] min-w-[30px] -mr-1 -mt-1 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]">
-                      <span className="text-[22px] leading-none">×</span>
-                    </button>
-                  </div>
-                  {(() => {
-                    const review = getProfessionReview(profession);
-                    const activityMessage = review.status === 'listed'
-                      ? 'Esta ocupação aparece na lista oficial de atividades permitidas ao MEI. Isso atende ao requisito da atividade, mas os demais critérios também precisam ser verificados.'
-                      : review.status === 'needs_detail'
-                        ? 'A lista oficial diferencia tipos de serviço nesta profissão. Precisamos confirmar qual trabalho você realiza para identificar a ocupação correta.'
-                        : 'Ainda não identificamos uma correspondência segura desta atividade na lista oficial. Vamos precisar de mais detalhes antes de orientar você.';
-                    return (
-                      <>
-                        <p className="text-[14px] leading-snug text-[#374151]">{activityMessage}</p>
-                        {review.officialOccupation && (
-                          <p className="mt-2 text-[13px] leading-snug text-[#4B5563]">
-                            <strong>{review.officialOccupation}</strong>{review.cnae ? ` · CNAE ${review.cnae}` : ''}
-                          </p>
-                        )}
-                        <p className="mt-2 text-[13px] leading-snug text-[#6B7280]">
-                          {assessmentCompleted
-                            ? 'Você já respondeu às perguntas desta atividade. Suas respostas estão salvas e podem ser consultadas ou atualizadas.'
-                            : 'Responda a algumas perguntas simples para verificarmos os outros requisitos.'}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveInfo(null);
-                            onOpenAssessment();
-                          }}
-                          className="mt-3 min-h-[42px] w-full rounded-xl bg-[#D4AF37] px-3 text-[14px] font-bold text-[#111827] hover:bg-[#C9A22E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6500]"
-                        >
-                          {assessmentCompleted ? 'Consultar minha situação' : 'Consultar minha situação'}
-                        </button>
-                      </>
-                    );
-                  })()}
-                </div>
-              </div>
-            )}
-          </div>
-
-        <button
-          type="button"
-          onClick={onOpenHistory}
-          className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-center rounded-xl text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
-        >
+        <button type="button" onClick={onOpenHistory} aria-label="Abrir histórico" className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-center rounded-xl text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]">
           <Menu className="w-6 h-6" />
         </button>
-        </div>
       </header>
-
-      {activeInfo && (
-        <button
-          type="button"
-          aria-label="Fechar informação"
-          onClick={() => setActiveInfo(null)}
-          className="absolute inset-0 z-[30] bg-black/35 backdrop-blur-[1px]"
-        />
-      )}
 
       {/* Corpo rigorosamente centralizado */}
       <main className="flex-1 min-h-0 overflow-y-auto mobile-scroll px-3 pt-2 pb-2 flex flex-col items-center justify-between gap-2">
@@ -279,7 +184,7 @@ export function DashboardScreen({
             </p>
 
             <p className="text-[14px] text-[#6B7280] tabular-nums mt-0.5">
-              {annualLimit == null ? 'Limite de referência ainda não cadastrado para este ano' : `Referência legal anual: menos de ${formatBRL(annualLimit)}`}
+              {annualLimit == null ? 'Limite de referência ainda não cadastrado para este ano' : `Referência anual de acompanhamento: ${formatBRL(annualLimit)}`}
             </p>
 
             {/* Barra de progresso visual com cifrão no ponto de avanço e leão no canto direito */}
@@ -330,27 +235,18 @@ export function DashboardScreen({
               <span aria-hidden="true" className="mx-1.5 text-[#D1D5DB]">
                 ·
               </span>
-              <span>Margem livre: {formatBRL(freeMargin)}</span>
+              <span>Falta para a referência: {formatBRL(freeMargin)}</span>
             </p>
 
             {alertStage !== 'none' && (
               <p className={`mt-1.5 text-[14px] leading-snug font-semibold ${isExceeded || isHighAlert ? 'text-red-700' : isCritical ? 'text-orange-700' : 'text-amber-700'}`}>
-                {isWarning && 'Seus recebimentos estão chegando ao limite. Fique de olho.'}
-                {isCritical && 'Seus recebimentos estão aumentando. Vale conferir sua situação.'}
-                {isHighAlert && !isExceeded && 'Você está perto do limite. Confira sua situação.'}
-                {isExceeded && `Você chegou ao limite de referência. Vamos conferir sua situação.`}
+                {isWarning && 'Seus recebimentos estão se aproximando da referência anual.'}
+                {isCritical && 'Seus recebimentos estão aumentando. Vale conversar com um contador.'}
+                {isHighAlert && !isExceeded && 'Você está perto da referência. Procure orientação de um contador.'}
+                {isExceeded && `Você alcançou a referência anual. Procure um contador para avaliar sua situação.`}
               </p>
             )}
 
-            <div className="mt-2 flex items-center justify-center">
-              <button
-                type="button"
-                onClick={onOpenAssessment}
-                className="min-h-[38px] px-4 rounded-full border border-[#D4AF37] bg-[#FFFDF5] text-[14px] font-bold text-[#6B4D00] hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
-              >
-                Conferir minha situação
-              </button>
-            </div>
           </section>
 
           {/* 2. Campo Valor Recebido (R$) com - e + nas extremidades e centro rigoroso */}
@@ -361,27 +257,7 @@ export function DashboardScreen({
             >
               Valor recebido
             </label>
-            <div className="relative mb-1 flex items-center justify-center gap-1.5">
-              <span className="text-[13px] leading-snug text-[#6B7280]">Quanto você recebeu pelo seu trabalho?</span>
-              <button
-                type="button"
-                onClick={() => setActiveInfo((current) => current === 'amount' ? null : 'amount')}
-                aria-label="Mais informações sobre o valor recebido"
-                aria-expanded={activeInfo === 'amount'}
-                className="relative z-[50] min-h-[30px] min-w-[30px] flex items-center justify-center rounded-full text-[#8A6500] hover:bg-amber-50"
-              >
-                <Info className="h-[17px] w-[17px]" />
-              </button>
-              {activeInfo === 'amount' && (
-                <div className="absolute top-full left-0 right-0 z-[60] mt-2 rounded-2xl border border-[#D1D5DB] bg-white p-3 text-left shadow-[0_12px_36px_rgba(0,0,0,0.24)]">
-                  <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-l border-t border-[#D1D5DB] bg-white" />
-                  <div className="relative flex items-start gap-2">
-                    <p className="flex-1 text-[14px] leading-snug text-[#374151]">Registre apenas o dinheiro recebido pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.</p>
-                    <button type="button" onClick={() => setActiveInfo(null)} aria-label="Fechar informação" className="min-h-[28px] min-w-[28px] -mr-1 -mt-1 text-[20px] leading-none text-[#6B7280]">×</button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <p className="text-[13px] leading-snug text-[#6B7280] mb-1">Quanto você recebeu?</p>
 
             <div className="w-full flex items-center justify-between gap-2">
               <button
@@ -432,7 +308,7 @@ export function DashboardScreen({
               htmlFor="description-input"
               className="text-[13px] font-bold text-[#111827] mb-1"
             >
-              Descrição do serviço (opcional)
+              Descrição (opcional)
             </label>
 
             <textarea
@@ -440,7 +316,7 @@ export function DashboardScreen({
               id="description-input"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ex: Corte e acabamento, troca de fiação..."
+              placeholder="Ex.: pintura, costura, venda de um objeto..."
               rows={2}
               className={`w-full text-center text-[14px] leading-[20px] text-[#111827] placeholder:text-[#9CA3AF] bg-transparent resize-none focus:outline-none ${
                 isDescriptionExpanded ? 'overflow-y-auto' : 'overflow-hidden'

@@ -36,13 +36,13 @@ export function EntryEditModal({ entry, onCancel, onSave }: EntryEditModalProps)
       <div className="absolute inset-0" onClick={onCancel} aria-hidden="true" />
       <div className="relative z-10 w-full bg-white rounded-3xl border border-[#E5E7EB] p-5 shadow-2xl">
         <h2 id="edit-entry-title" className="font-display font-bold text-[18px] text-[#111827]">Editar lançamento</h2>
-        <p className="text-[12px] text-[#6B7280] mt-1">{entry.profession} · {formatEntryDate(entry.createdAt)}</p>
+        <p className="text-[13px] text-[#6B7280] mt-1">{formatEntryDate(entry.createdAt)}</p>
         <label htmlFor="edit-entry-amount" className="block text-[13px] font-bold text-[#111827] mt-5 mb-1">Valor recebido</label>
         <div className="flex items-center gap-2 rounded-xl border border-[#D1D5DB] px-3">
           <span className="text-[14px] font-semibold text-[#6B7280]">R$</span>
           <input id="edit-entry-amount" inputMode="decimal" value={amountText} onChange={(event) => { setAmountText(event.target.value.replace(/[^\d.,]/g, '')); setError(''); }} className="w-full min-h-[48px] text-[18px] font-bold text-[#111827] outline-none" />
         </div>
-        <label htmlFor="edit-entry-description" className="block text-[13px] font-bold text-[#111827] mt-4 mb-1">Descrição (opcional)</label>
+        <label htmlFor="edit-entry-description" className="block text-[13px] font-bold text-[#111827] mt-4 mb-1">De onde veio esse recebimento? (opcional)</label>
         <textarea id="edit-entry-description" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} maxLength={500} placeholder="Descreva de onde veio esse recebimento..." className="w-full rounded-xl border border-[#D1D5DB] p-3 text-[14px] text-[#111827] outline-none focus:border-[#B8860B] resize-y" />
         {error && <p role="alert" className="text-[12px] font-semibold text-red-600 mt-2">{error}</p>}
         <div className="mt-5 grid grid-cols-2 gap-3">
