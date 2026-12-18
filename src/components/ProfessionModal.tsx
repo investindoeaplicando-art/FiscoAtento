@@ -54,7 +54,7 @@ export function ProfessionModal({
             id="profession-modal-title"
             className="font-display font-bold text-[16px] text-[#111827] text-center"
           >
-            Selecione sua atividade
+            Qual é a sua atividade?
           </h2>
           <button
             type="button"
@@ -75,7 +75,7 @@ export function ProfessionModal({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar profissão (ex: Eletricista, Designer)..."
+              placeholder="Digite sua atividade...")
               className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-[17px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#D4AF37]"
             />
             {query && (
@@ -91,8 +91,8 @@ export function ProfessionModal({
           </div>
         </div>
 
-        <p className="px-5 pb-2 text-[17px] leading-relaxed text-[#6B7280] bg-[#F8F9FA]">
-          O Fisco Atento confere as ocupações no Anexo XI. Quando o nome popular abranger mais de um serviço, faremos uma pergunta para identificar a atividade correta.
+        <p className="px-5 pb-2 text-[14px] leading-relaxed text-[#6B7280] bg-[#F8F9FA]">
+          Escolha a atividade que melhor representa seu trabalho.
         </p>
 
         {/* Lista alfabética */}
@@ -103,7 +103,7 @@ export function ProfessionModal({
                 Não encontramos uma correspondência cadastrada para "{query}".
               </p>
               <p className="text-[18px] text-[#6B7280] mt-1">
-                Você pode informar essa atividade. O Fisco Atento vai mantê-la como não verificada até conseguir relacioná-la com segurança a uma ocupação oficial.
+                Você também pode informar o nome da sua atividade para continuar.
               </p>
               {query.trim().length >= 2 && (
                 <button
@@ -117,14 +117,6 @@ export function ProfessionModal({
                   Informar esta atividade
                 </button>
               )}
-              <a
-                href="https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=59531"
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-block text-[18px] font-semibold text-[#8A6500] underline underline-offset-2"
-              >
-                Consultar Anexo XI oficial
-              </a>
             </div>
           ) : (
             filtered.map((item) => {

@@ -4,6 +4,7 @@ import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { EntryEditModal } from './components/EntryEditModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { ProfessionModal } from './components/ProfessionModal';
 import { ANNUAL_FISCAL_YEAR, STORAGE_KEYS, ServiceEntry } from './types';
 import { calculateAnnualRecordedRevenue, getNanoEntrepreneurAnnualLimit } from './utils/fiscal';
 
@@ -30,6 +31,8 @@ export default function App() {
   const [onboarded, setOnboarded] = useState<boolean>(
     () => import.meta.env.DEV ? false : readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
   );
+  const [profession, setProfession] = useState(() => readStorageString(STORAGE_KEYS.PROFESSION, ''));
+  const [isProfessionModalOpen, setIsProfessionModalOpen] = useState(false);
   const [entries, setEntries] = useState<ServiceEntry[]>(() => {
     const loaded = readStorageJSON<ServiceEntry[]>(STORAGE_KEYS.ENTRIES, []);
     return Array.isArray(loaded) ? loaded : [];
@@ -59,13 +62,29 @@ export default function App() {
     []
   );
 
-  function handleStartOnboarding() {
+  function handleStartOnboarding(selectedProfession: string) {
+    const cleanProfession = selectedProfession.trim();
+    if (!cleanProfession) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.ONBOARDED, 'true');
+      window.localStorage.setItem(STORAGE_KEYS.PROFESSION, cleanProfession);
     } catch {
       // Mantém o app funcionando caso o armazenamento esteja indisponível.
     }
+    setProfession(cleanProfession);
     setOnboarded(true);
+  }
+
+  function handleChangeProfession(nextProfession: string) {
+    const cleanProfession = nextProfession.trim();
+    if (!cleanProfession) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.PROFESSION, cleanProfession);
+    } catch {
+      // Mantém o app funcionando caso o armazenamento esteja indisponível.
+    }
+    setProfession(cleanProfession);
+    setIsProfessionModalOpen(false);
   }
 
   function handleRegisterEntry(amount: number, description: string): boolean {
@@ -96,13 +115,15 @@ export default function App() {
   return (
     <div className="min-h-[100dvh] w-full bg-[#ECEFF3] flex items-center justify-center sm:p-4">
       <div className="relative w-full h-[100dvh] sm:w-[410px] sm:h-[min(92dvh,730px)] bg-[#F8F9FA] sm:rounded-[28px] sm:border sm:border-[#E5E7EB] sm:shadow-[0_24px_60px_-15px_rgba(17,24,39,0.14)] flex flex-col overflow-hidden">
-        {!onboarded ? (
+        {!onboarded || !profession ? (
           <WelcomeScreen onStart={handleStartOnboarding} />
         ) : (
           <DashboardScreen
             totalAnnual={totalAnnual}
             fiscalYear={ANNUAL_FISCAL_YEAR}
             annualLimit={annualLimit}
+            profession={profession}
+            onChangeProfession={() => setIsProfessionModalOpen(true)}
             onOpenHistory={() => setIsHistoryOpen(true)}
             onRegisterEntry={handleRegisterEntry}
           />
@@ -116,6 +137,12 @@ export default function App() {
         />
         <EntryEditModal entry={entryToEdit} onCancel={() => setEntryToEdit(null)} onSave={handleSaveEditedEntry} />
         <DeleteConfirmModal entry={entryToDelete} onCancel={() => setEntryToDelete(null)} onConfirm={handleConfirmDelete} />
+        <ProfessionModal
+          isOpen={isProfessionModalOpen}
+          selectedProfession={profession}
+          onSelect={handleChangeProfession}
+          onClose={() => setIsProfessionModalOpen(false)}
+        />
       </div>
     </div>
   );

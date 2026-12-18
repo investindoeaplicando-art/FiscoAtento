@@ -9,6 +9,8 @@ interface DashboardScreenProps {
   totalAnnual: number;
   fiscalYear: number;
   annualLimit: number | null;
+  profession: string;
+  onChangeProfession: () => void;
   onOpenHistory: () => void;
   onRegisterEntry: (amount: number, description: string) => boolean;
 }
@@ -19,6 +21,8 @@ export function DashboardScreen({
   totalAnnual,
   fiscalYear,
   annualLimit,
+  profession,
+  onChangeProfession,
   onOpenHistory,
   onRegisterEntry,
 }: DashboardScreenProps) {
@@ -160,11 +164,16 @@ export function DashboardScreen({
 
   return (
     <div className="relative flex-1 flex flex-col bg-[#EAECEF] overflow-hidden">
-      <header className="h-14 px-4 bg-white border-b border-[#E2E5EA] flex items-center justify-between shrink-0">
+      <header className="h-14 px-3 bg-white border-b border-[#E2E5EA] flex items-center justify-between gap-2 shrink-0">
         <Logo variant="compact" />
-        <button type="button" onClick={onOpenHistory} aria-label="Abrir histórico" className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-center rounded-xl text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]">
-          <Menu className="w-6 h-6" />
-        </button>
+        <div className="min-w-0 flex items-center justify-end gap-1.5">
+          <button type="button" onClick={onChangeProfession} aria-label={`Alterar atividade: ${profession}`} className="min-w-0 max-w-[190px] min-h-[44px] px-2 rounded-xl text-[14px] font-semibold text-[#374151] truncate hover:bg-[#F3F4F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]">
+            {profession}
+          </button>
+          <button type="button" onClick={onOpenHistory} aria-label="Abrir menu e histórico" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]">
+            <Menu className="w-6 h-6" />
+          </button>
+        </div>
       </header>
 
       {/* Corpo rigorosamente centralizado */}
