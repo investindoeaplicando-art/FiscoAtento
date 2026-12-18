@@ -40,6 +40,21 @@ export function DashboardScreen({
   );
   const [activeInfo, setActiveInfo] = useState<'profession' | 'amount' | null>(null);
 
+  const assessmentAnswers = (() => {
+    try {
+      const key = `fisco_atento_assessment_answers:${profession.trim().toLocaleLowerCase('pt-BR')}`;
+      const saved = window.localStorage.getItem(key);
+      return saved ? JSON.parse(saved) as Record<string, boolean | null> : null;
+    } catch {
+      return null;
+    }
+  })();
+  const assessmentCompleted = Boolean(
+    assessmentAnswers &&
+    ['optedMei', 'participatesInCompany', 'multipleEstablishments', 'assignsLabor', 'tooManyEmployees']
+      .every((key) => typeof assessmentAnswers[key] === 'boolean')
+  );
+
   const amountInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dollarVideoRef = useRef<KeyedVideoHandle>(null);
@@ -187,7 +202,7 @@ export function DashboardScreen({
             </button>
             {activeInfo === 'profession' && (
               <div className="absolute top-[46px] right-0 z-[60] w-[min(320px,calc(100vw-28px))] rounded-2xl border border-[#D1D5DB] bg-white p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.24)]">
-                <span aria-hidden="true" className="absolute -top-2 right-[88px] h-4 w-4 rotate-45 border-l border-t border-[#D1D5DB] bg-white" />
+                <span aria-hidden="true" className="absolute -top-2 right-[18px] h-4 w-4 rotate-45 border-l border-t border-[#D1D5DB] bg-white" />
                 <div className="relative">
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <p className="text-[16px] font-bold text-[#111827]">{profession}</p>
@@ -197,21 +212,34 @@ export function DashboardScreen({
                   </div>
                   {(() => {
                     const review = getProfessionReview(profession);
+                    const activityMessage = review.status === 'listed'
+                      ? 'Esta ocupação aparece na lista oficial de atividades permitidas ao MEI. Isso atende ao requisito da atividade, mas os demais critérios também precisam ser verificados.'
+                      : review.status === 'needs_detail'
+                        ? 'A lista oficial diferencia tipos de serviço nesta profissão. Precisamos confirmar qual trabalho você realiza para identificar a ocupação correta.'
+                        : 'Ainda não identificamos uma correspondência segura desta atividade na lista oficial. Vamos precisar de mais detalhes antes de orientar você.';
                     return (
                       <>
-                        <p className="text-[14px] leading-snug text-[#374151]">
-                          {review.status === 'listed'
-                            ? 'Encontramos esta ocupação na lista oficial.'
-                            : review.status === 'needs_detail'
-                              ? 'Precisamos identificar melhor o serviço que você realiza.'
-                              : 'Estamos conferindo esta atividade na lista oficial.'}
-                        </p>
+                        <p className="text-[14px] leading-snug text-[#374151]">{activityMessage}</p>
                         {review.officialOccupation && (
                           <p className="mt-2 text-[13px] leading-snug text-[#4B5563]">
-                            {review.officialOccupation}{review.cnae ? ` · CNAE ${review.cnae}` : ''}
+                            **{review.officialOccupation}**{review.cnae ? ` · CNAE ${review.cnae}` : ''}
                           </p>
                         )}
-                        <p className="mt-2 text-[13px] leading-snug text-[#6B7280]">A atividade é apenas uma parte da análise. Suas respostas e seus recebimentos também serão considerados.</p>
+                        <p className="mt-2 text-[13px] leading-snug text-[#6B7280]">
+                          {assessmentCompleted
+                            ? 'Você já respondeu às perguntas desta atividade. Suas respostas estão salvas e podem ser consultadas ou atualizadas.'
+                            : 'Responda a algumas perguntas simples para verificarmos os outros requisitos.'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveInfo(null);
+                            onOpenAssessment();
+                          }}
+                          className="mt-3 min-h-[42px] w-full rounded-xl bg-[#D4AF37] px-3 text-[14px] font-bold text-[#111827] hover:bg-[#C9A22E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6500]"
+                        >
+                          {assessmentCompleted ? 'Consultar minha situação' : 'Consultar minha situação'}
+                        </button>
                       </>
                     );
                   })()}
