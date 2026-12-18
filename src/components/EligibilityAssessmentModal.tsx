@@ -124,10 +124,10 @@ export function EligibilityAssessmentModal({
 
   return (
     <div className="absolute inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="assessment-title">
-      <div className="w-full max-h-[92%] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div className="w-full max-h-[92%] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-[16px]">
         <header className="flex items-center justify-between gap-3 mb-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8A6500]">Análise da sua atividade</p>
+            <p className="text-[14px] font-semibold uppercase tracking-wide text-[#8A6500]">Análise da sua atividade</p>
             <h2 id="assessment-title" className="font-display text-[19px] font-bold text-[#111827]">Vamos entender sua situação</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Fechar questionário" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-[#F3F4F6]">
@@ -136,7 +136,7 @@ export function EligibilityAssessmentModal({
         </header>
 
         <div className="rounded-xl bg-[#F8F9FA] p-3 mb-4">
-          <p className="text-[12px] text-[#6B7280]">Atividade informada</p>
+          <p className="text-[18px] text-[#6B7280]">Atividade informada</p>
           <p className="font-semibold text-[15px] text-[#111827]">{profession || 'Não informada'}</p>
           <p className="text-[12px] text-[#6B7280] mt-1">Recebimentos registrados em {fiscalYear}: R$ {annualRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
           {annualLimit !== null && <p className="text-[12px] text-[#6B7280]">Referência anual: menos de R$ {annualLimit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>}
@@ -151,10 +151,10 @@ export function EligibilityAssessmentModal({
             <div className="h-2 rounded-full bg-[#E5E7EB] overflow-hidden mb-5">
               <div className="h-full bg-[#B8860B] transition-all" style={{ width: `${(answeredCount / QUESTIONS.length) * 100}%` }} />
             </div>
-            <h3 className="font-display text-[18px] leading-snug font-bold text-[#111827]">{currentQuestion.key === 'tooManyEmployees' ? (fiscalYear >= 2027 ? 'Você contrata mais de dois empregados?' : 'Você contrata mais de um empregado?') : currentQuestion.title}</h3>
-            <p className="text-[13px] leading-relaxed text-[#6B7280] mt-2 mb-5">{currentQuestion.help}</p>
+            <h3 className="font-display text-[21px] leading-snug font-bold text-[#111827]">{currentQuestion.key === 'tooManyEmployees' ? (fiscalYear >= 2027 ? 'Você contrata mais de dois empregados?' : 'Você contrata mais de um empregado?') : currentQuestion.title}</h3>
+            <p className="text-[18px] leading-relaxed text-[#6B7280] mt-2 mb-5">{currentQuestion.help}</p>
             <div className="grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => answer(true)} className={`min-h-[54px] rounded-xl border font-bold ${currentAnswer === true ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}>Sim</button>
+              <button type="button" onClick={() => answer(true)} className={`min-h-[58px] rounded-xl border text-[18px] font-bold ${currentAnswer === true ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}>Sim</button>
               <button type="button" onClick={() => answer(false)} className={`min-h-[54px] rounded-xl border font-bold ${currentAnswer === false ? 'border-[#B8860B] bg-amber-50 text-[#6B4D00]' : 'border-[#D1D5DB] text-[#111827]'}`}>Não</button>
             </div>
             <div className="flex items-center justify-between mt-5">
