@@ -16,6 +16,7 @@ export interface ProfessionReview {
   cnae?: string;
   cnaeDescription?: string;
   note: string;
+  aliases?: string[];
 }
 
 const REVIEWED_PROFESSIONS: Record<string, ProfessionReview> = {
@@ -203,17 +204,139 @@ const REVIEWED_PROFESSIONS: Record<string, ProfessionReview> = {
     cnae: '7420-0/01',
     note: 'O Anexo XI diferencia fotografia comum de fotografia aérea e submarina. É necessário confirmar o tipo de serviço.',
   },
+  'Vendedor ambulante de alimentos': {
+    status: 'listed',
+    officialOccupation: 'VENDEDOR(A) AMBULANTE DE PRODUTOS ALIMENTÍCIOS INDEPENDENTE',
+    cnae: '5612-1/00',
+    cnaeDescription: 'Serviços ambulantes de alimentação',
+    note: 'Correspondência direta com a ocupação de vendedor ambulante de produtos alimentícios no Anexo XI.',
+    aliases: ['Vendedor de pastel na rua', 'Pipoqueiro', 'Vendedor ambulante de pastel', 'Vendedor de cachorro-quente na rua'],
+  },
+  'Comerciante de calçados': {
+    status: 'listed',
+    officialOccupation: 'COMERCIANTE DE CALÇADOS INDEPENDENTE',
+    cnae: '4782-2/01',
+    cnaeDescription: 'Comércio varejista de calçados',
+    note: 'Correspondência direta para comércio varejista de calçados. Não abrange automaticamente a fabricação ou o conserto de calçados.',
+    aliases: ['Vendedor de chinelos', 'Vendedor de sapatos', 'Comerciante de chinelos'],
+  },
+  'Pintor de parede': {
+    status: 'listed',
+    officialOccupation: 'PINTOR(A) DE PAREDE INDEPENDENTE',
+    cnae: '4330-4/04',
+    cnaeDescription: 'Serviços de pintura de edifícios em geral',
+    note: 'Correspondência direta com pintura de paredes e edifícios. Pintura de veículos é outra ocupação.',
+    aliases: ['Pintor residencial', 'Pintor de casas', 'Pintor de edifícios'],
+  },
+  'Pintor de automóveis': {
+    status: 'listed',
+    officialOccupation: 'PINTOR(A) DE AUTOMÓVEIS INDEPENDENTE',
+    cnae: '4520-0/02',
+    cnaeDescription: 'Serviços de lanternagem ou funilaria e pintura de veículos automotores',
+    note: 'Correspondência direta com pintura de veículos automotores.',
+    aliases: ['Pintor automotivo', 'Pintor de carros'],
+  },
+  'Gesseiro': {
+    status: 'listed',
+    officialOccupation: 'GESSEIRO(A) INDEPENDENTE',
+    cnae: '4330-4/03',
+    cnaeDescription: 'Obras de acabamento em gesso e estuque',
+    note: 'Correspondência direta com a ocupação de gesseiro independente.',
+  },
+  'Pastilheiro': {
+    status: 'listed',
+    officialOccupation: 'PASTILHEIRO(A) INDEPENDENTE',
+    cnae: '4330-4/05',
+    cnaeDescription: 'Aplicação de revestimentos e de resinas em interiores e exteriores',
+    note: 'Correspondência direta com a ocupação de pastilheiro independente.',
+  },
+  'Artesão em madeira': {
+    status: 'listed',
+    officialOccupation: 'ARTESÃO(Ã) EM MADEIRA INDEPENDENTE',
+    cnae: '1629-3/01',
+    cnaeDescription: 'Fabricação de artefatos diversos de madeira, exceto móveis',
+    note: 'Correspondência direta para artesanato em madeira. Fabricação de móveis pode corresponder a outra ocupação.',
+    aliases: ['Artesão de madeira', 'Artesanato em madeira'],
+  },
+  'Artesão em cerâmica': {
+    status: 'listed',
+    officialOccupation: 'ARTESÃO(Ã) EM CERÂMICA INDEPENDENTE',
+    cnae: '2349-4/99',
+    cnaeDescription: 'Fabricação de produtos cerâmicos não refratários não especificados anteriormente',
+    note: 'Correspondência direta para artesanato em cerâmica.',
+    aliases: ['Artesão de cerâmica', 'Artesanato em cerâmica'],
+  },
+  'Artesão em couro': {
+    status: 'listed',
+    officialOccupation: 'ARTESÃO(Ã) EM COURO INDEPENDENTE',
+    cnae: '1529-7/00',
+    cnaeDescription: 'Fabricação de artefatos de couro não especificados anteriormente',
+    note: 'Correspondência direta para artesanato em couro.',
+    aliases: ['Artesão de couro', 'Artesanato em couro'],
+  },
+  'Artesão de bijuterias': {
+    status: 'listed',
+    officialOccupation: 'ARTESÃO(Ã) DE BIJUTERIAS INDEPENDENTE',
+    cnae: '3212-4/00',
+    cnaeDescription: 'Fabricação de bijuterias e artefatos semelhantes',
+    note: 'Correspondência direta para fabricação artesanal de bijuterias.',
+    aliases: ['Artesã de bijuterias', 'Artesanato de bijuterias'],
+  },
+  'Costureira sob medida': {
+    status: 'listed',
+    officialOccupation: 'COSTUREIRO(A) DE ROUPAS, SOB MEDIDA INDEPENDENTE',
+    cnae: '1412-6/02',
+    cnaeDescription: 'Confecção, sob medida, de peças do vestuário, exceto roupas íntimas',
+    note: 'Correspondência direta para confecção de roupas sob medida.',
+    aliases: ['Costureiro sob medida', 'Costureira que faz roupa sob medida'],
+  },
+  'Costureira de roupas': {
+    status: 'listed',
+    officialOccupation: 'COSTUREIRO(A) DE ROUPAS, EXCETO SOB MEDIDA INDEPENDENTE',
+    cnae: '1412-6/01',
+    cnaeDescription: 'Confecção de peças do vestuário, exceto roupas íntimas e as confeccionadas sob medida',
+    note: 'Correspondência direta para confecção de roupas que não são feitas sob medida.',
+    aliases: ['Costureira de produção', 'Costureiro de roupas'],
+  },
+  'Assentador de pisos': {
+    status: 'needs_detail',
+    officialOccupation: 'AZULEJISTA INDEPENDENTE / PASTILHEIRO(A) INDEPENDENTE',
+    cnae: '4330-4/05',
+    note: 'O serviço pode corresponder à aplicação de revestimentos como azulejista ou pastilheiro. A descrição concreta do trabalho deve confirmar a ocupação.',
+    aliases: ['Assentador de piso', 'Assentador de porcelanato', 'Instalador de pisos'],
+  },
 };
 
+function normalizeProfession(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
 export function getProfessionReview(profession: string): ProfessionReview {
-  const normalized = profession.trim().toLocaleLowerCase('pt-BR');
-  const match = Object.entries(REVIEWED_PROFESSIONS).find(
-    ([name]) => name.toLocaleLowerCase('pt-BR') === normalized,
+  const normalized = normalizeProfession(profession);
+  const match = Object.entries(REVIEWED_PROFESSIONS).find(([name, review]) =>
+    normalizeProfession(name) === normalized
+    || (review.aliases ?? []).some((alias) => normalizeProfession(alias) === normalized),
   );
 
-  return match?.[1] ?? {
+  if (match) return match[1];
+
+  // Nomes genéricos que podem abranger ocupações oficiais distintas não recebem
+  // enquadramento automático apenas por semelhança de palavras.
+  if (normalized === 'artesao' || normalized === 'artesa') {
+    return {
+      status: 'needs_detail',
+      note: 'O Anexo XI possui ocupações diferentes para artesãos conforme o material produzido. O aplicativo precisa identificar o material principal.',
+    };
+  }
+
+  return {
     status: 'not_reviewed',
-    note: 'Esta atividade ainda não foi conferida individualmente no catálogo oficial. O aplicativo não vai presumir que ela esteja permitida nem que seja proibida.',
+    note: 'A atividade ainda não possui correspondência validada no catálogo oficial. Isso não significa que seja proibida.',
   };
 }
 
