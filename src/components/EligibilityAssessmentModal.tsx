@@ -91,7 +91,7 @@ function emptyAnswers(): Answers {
   };
 }
 
-function readAnswers(profession: string): Answers {
+function readAnswers(profession: string, fiscalYear: number): Answers {
   const empty = emptyAnswers();
   const activityKey = `${STORAGE_PREFIX}${profession.trim().toLocaleLowerCase('pt-BR')}`;
   try {
@@ -103,7 +103,7 @@ function readAnswers(profession: string): Answers {
       participatesInCompany: typeof personal.participatesInCompany === 'boolean' ? personal.participatesInCompany : empty.participatesInCompany,
       multipleEstablishments: typeof personal.multipleEstablishments === 'boolean' ? personal.multipleEstablishments : empty.multipleEstablishments,
       hasOtherActivity: typeof personal.hasOtherActivity === 'boolean' ? personal.hasOtherActivity : empty.hasOtherActivity,
-      otherActivityRevenue: typeof personal.otherActivityRevenue === 'string' ? personal.otherActivityRevenue : empty.otherActivityRevenue,
+      otherActivityRevenue: profile?.revenueYear === fiscalYear && typeof profile.otherActivityRevenue === 'string' ? profile.otherActivityRevenue : empty.otherActivityRevenue,
       selectedDetail: typeof activity?.selectedDetail === 'string' ? activity.selectedDetail : '',
       specialRevenueRule: typeof activity?.specialRevenueRule === 'boolean' ? activity.specialRevenueRule : null,
     };
@@ -134,7 +134,7 @@ export function EligibilityAssessmentModal({
   otherRecordedRevenue,
   fiscalYear,
 }: EligibilityAssessmentModalProps) {
-  const [answers, setAnswers] = useState<Answers>(() => readAnswers(profession));
+  const [answers, setAnswers] = useState<Answers>(() => readAnswers(profession, fiscalYear));
   const [step, setStep] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [loadedForKey, setLoadedForKey] = useState<string | null>(null);
@@ -182,7 +182,7 @@ export function EligibilityAssessmentModal({
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({
         optedMei: answers.optedMei, participatesInCompany: answers.participatesInCompany,
         multipleEstablishments: answers.multipleEstablishments, hasOtherActivity: answers.hasOtherActivity,
-        otherActivityRevenue: answers.otherActivityRevenue, version: 1,
+        otherActivityRevenue: answers.otherActivityRevenue, revenueYear: fiscalYear, version: 1,
         completed: answers.optedMei !== null && answers.participatesInCompany !== null
           && answers.multipleEstablishments !== null && answers.hasOtherActivity !== null
           && (answers.hasOtherActivity !== true || answers.otherActivityRevenue.trim() !== ''),
@@ -193,9 +193,9 @@ export function EligibilityAssessmentModal({
 
   useEffect(() => {
     if (isOpen) {
-      setStep(0); setShowResult(false); setAnswers(readAnswers(profession)); setLoadedForKey(storageKey);
+      setStep(0); setShowResult(false); setAnswers(readAnswers(profession, fiscalYear)); setLoadedForKey(storageKey);
     } else setLoadedForKey(null);
-  }, [isOpen, profession, storageKey]);
+  }, [isOpen, profession, storageKey, fiscalYear]);
 
   useEffect(() => { if (isOpen && questions.length === 0) setShowResult(true); }, [isOpen, questions.length]);
 

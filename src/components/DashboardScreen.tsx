@@ -43,12 +43,13 @@ export function DashboardScreen({
   const assessmentAnswers = (() => {
     try {
       const saved = window.localStorage.getItem('fisco_atento_profile_assessment_v1');
-      return saved ? JSON.parse(saved) as { version?: number; completed?: boolean } : null;
+      return saved ? JSON.parse(saved) as { version?: number; completed?: boolean; hasOtherActivity?: boolean; revenueYear?: number } : null;
     } catch {
       return null;
     }
   })();
-  const assessmentCompleted = assessmentAnswers?.version === 1 && assessmentAnswers.completed === true;
+  const assessmentCompleted = assessmentAnswers?.version === 1 && assessmentAnswers.completed === true
+    && (assessmentAnswers.hasOtherActivity !== true || assessmentAnswers.revenueYear === fiscalYear);
 
   const amountInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
