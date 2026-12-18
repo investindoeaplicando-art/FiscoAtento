@@ -44,7 +44,7 @@ const QUESTIONS: {
   },
 ];
 
-function readAnswers(): Answers {
+function readAnswers(profession: string): Answers {
   const empty: Answers = {
     optedMei: null,
     participatesInCompany: null,
@@ -53,7 +53,7 @@ function readAnswers(): Answers {
     tooManyEmployees: null,
   };
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(`${STORAGE_KEY}:${profession.trim().toLocaleLowerCase('pt-BR')}`);
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<Answers>;
     return { ...empty, ...parsed };
@@ -79,20 +79,23 @@ export function EligibilityAssessmentModal({
   annualLimit,
   fiscalYear,
 }: EligibilityAssessmentModalProps) {
-  const [answers, setAnswers] = useState<Answers>(readAnswers);
+  const [answers, setAnswers] = useState<Answers>(() => readAnswers(profession));
   const [step, setStep] = useState(0);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+      localStorage.setItem(`${STORAGE_KEY}:${profession.trim().toLocaleLowerCase('pt-BR')}`, JSON.stringify(answers));
     } catch {
       // O questionário continua utilizável mesmo se o armazenamento estiver indisponível.
     }
   }, [answers]);
 
   useEffect(() => {
-    if (isOpen) setStep(0);
-  }, [isOpen]);
+    if (isOpen) {
+      setStep(0);
+      setAnswers(readAnswers(profession));
+    }
+  }, [isOpen, profession]);
 
   if (!isOpen) return null;
 
