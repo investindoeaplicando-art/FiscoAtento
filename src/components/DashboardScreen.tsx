@@ -336,10 +336,10 @@ export function DashboardScreen({
 
             {alertStage !== 'none' && (
               <p className={`mt-1.5 text-[14px] leading-snug font-semibold ${isExceeded || isHighAlert ? 'text-red-700' : isCritical ? 'text-orange-700' : 'text-amber-700'}`}>
-                {isWarning && 'Atenção: você chegou a 50% da referência anual. Confira sua situação.'}
-                {isCritical && 'Atenção reforçada: você chegou a 75% da referência anual. Confira sua situação.'}
-                {isHighAlert && !isExceeded && 'Alerta importante: você chegou a 80% da referência anual. Confira sua situação agora.'}
-                {isExceeded && `Referência anual atingida ou ultrapassada em ${formatBRL(exceededAmount)}. Confira sua situação antes de decidir.`}
+                {isWarning && 'Seus recebimentos estão chegando ao limite. Fique de olho.'}
+                {isCritical && 'Seus recebimentos estão aumentando. Vale conferir sua situação.'}
+                {isHighAlert && !isExceeded && 'Você está perto do limite. Confira sua situação.'}
+                {isExceeded && `Você chegou ao limite de referência. Vamos conferir sua situação.`}
               </p>
             )}
 
