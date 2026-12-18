@@ -60,3 +60,19 @@ test('diferencia as duas ocupações de costureira', () => {
 test('mantém assentador de pisos como atividade que precisa de detalhe', () => {
   assert.equal(getProfessionReview('Assentador de pisos').status, 'needs_detail');
 });
+
+test('reconhece motorista de aplicativo e motoboy como ocupações oficiais', () => {
+  assert.equal(getProfessionReview('Motorista de aplicativo').status, 'listed');
+  assert.equal(getProfessionReview('Motorista de aplicativo').cnae, '5229-0/99');
+  assert.equal(getProfessionReview('Motoboy/Entregador').status, 'listed');
+  assert.equal(getProfessionReview('Motoboy/Entregador').cnae, '5320-2/02');
+});
+
+test('reconhece ocupações específicas depois de perguntar o tipo de serviço', () => {
+  assert.equal(getProfessionReview('Eletricista residencial e comercial').status, 'listed');
+  assert.equal(getProfessionReview('Eletricista de automóveis').status, 'listed');
+  assert.equal(getProfessionReview('Mecânico de veículos').status, 'listed');
+  assert.equal(getProfessionReview('Mecânico de motocicletas').status, 'listed');
+  assert.equal(getProfessionReview('Churrasqueiro ambulante').status, 'listed');
+  assert.equal(getProfessionReview('Churrasqueiro em domicílio').status, 'listed');
+});
