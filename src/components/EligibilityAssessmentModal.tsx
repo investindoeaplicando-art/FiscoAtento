@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { getProfessionReview } from '../data/professionCatalog';
 import { assessNanoEligibility } from '../utils/eligibility';
 
@@ -16,6 +16,7 @@ type Answers = {
 };
 
 const STORAGE_PREFIX = 'fisco_atento_assessment_v2:';
+const PROFILE_STORAGE_KEY = 'fisco_atento_profile_assessment_v1';
 
 const DETAIL_OPTIONS: Record<string, { value: string; label: string }[]> = {
   Artesão: [
@@ -91,22 +92,22 @@ function emptyAnswers(): Answers {
 }
 
 function readAnswers(profession: string): Answers {
+  const empty = emptyAnswers();
+  const activityKey = `${STORAGE_PREFIX}${profession.trim().toLocaleLowerCase('pt-BR')}`;
   try {
-    const raw = localStorage.getItem(`${STORAGE_PREFIX}${profession.trim().toLocaleLowerCase('pt-BR')}`);
-    if (!raw) return emptyAnswers();
-    const parsed = JSON.parse(raw) as Partial<Answers>;
+    const profile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || 'null') as Partial<Answers> | null;
+    const activity = JSON.parse(localStorage.getItem(activityKey) || 'null') as Partial<Answers> | null;
+    const personal = profile ?? activity ?? {};
     return {
-      optedMei: typeof parsed.optedMei === 'boolean' ? parsed.optedMei : null,
-      participatesInCompany: typeof parsed.participatesInCompany === 'boolean' ? parsed.participatesInCompany : null,
-      multipleEstablishments: typeof parsed.multipleEstablishments === 'boolean' ? parsed.multipleEstablishments : null,
-      selectedDetail: typeof parsed.selectedDetail === 'string' ? parsed.selectedDetail : '',
-      hasOtherActivity: typeof parsed.hasOtherActivity === 'boolean' ? parsed.hasOtherActivity : null,
-      otherActivityRevenue: typeof parsed.otherActivityRevenue === 'string' ? parsed.otherActivityRevenue : '',
-      specialRevenueRule: typeof parsed.specialRevenueRule === 'boolean' ? parsed.specialRevenueRule : null,
+      optedMei: typeof personal.optedMei === 'boolean' ? personal.optedMei : empty.optedMei,
+      participatesInCompany: typeof personal.participatesInCompany === 'boolean' ? personal.participatesInCompany : empty.participatesInCompany,
+      multipleEstablishments: typeof personal.multipleEstablishments === 'boolean' ? personal.multipleEstablishments : empty.multipleEstablishments,
+      hasOtherActivity: typeof personal.hasOtherActivity === 'boolean' ? personal.hasOtherActivity : empty.hasOtherActivity,
+      otherActivityRevenue: typeof personal.otherActivityRevenue === 'string' ? personal.otherActivityRevenue : empty.otherActivityRevenue,
+      selectedDetail: typeof activity?.selectedDetail === 'string' ? activity.selectedDetail : '',
+      specialRevenueRule: typeof activity?.specialRevenueRule === 'boolean' ? activity.specialRevenueRule : null,
     };
-  } catch {
-    return emptyAnswers();
-  }
+  } catch { return empty; }
 }
 
 interface EligibilityAssessmentModalProps {
@@ -143,28 +144,12 @@ export function EligibilityAssessmentModal({
   const review = getProfessionReview(selectedProfession);
   const detailOptions = DETAIL_OPTIONS[profession] ?? [];
   const questions: Question[] = useMemo(() => {
-    const list: Question[] = [
-      {
-        key: 'optedMei',
-        kind: 'yesno',
-        title: 'Você já tem MEI ativo para este trabalho?',
-        help: 'Se você já trabalha com um MEI, escolha Sim.',
-      },
-      {
-        key: 'participatesInCompany',
-        kind: 'yesno',
-        title: 'Você é dono, sócio ou administrador de outra empresa?',
-        help: 'Não conte emprego com carteira assinada. Queremos saber se você participa de outra empresa.',
-      },
-      {
-        key: 'multipleEstablishments',
-        kind: 'yesno',
-        title: 'Você tem mais de um estabelecimento para trabalhar?',
-        help: 'Por exemplo: duas lojas, oficinas ou pontos comerciais próprios.',
-      },
-    ];
+    const list: Question[] = [];
+    if (answers.optedMei === null) list.push({ key: 'optedMei', kind: 'yesno', title: 'Você já tem MEI ativo?', help: 'Essa informação fica no seu perfil e vale para todas as atividades.' });
+    if (answers.participatesInCompany === null) list.push({ key: 'participatesInCompany', kind: 'yesno', title: 'Você é dono, sócio ou administrador de outra empresa?', help: 'Não conte emprego com carteira assinada. Essa resposta fica no seu perfil.' });
+    if (answers.multipleEstablishments === null) list.push({ key: 'multipleEstablishments', kind: 'yesno', title: 'Você tem mais de um estabelecimento?', help: 'Por exemplo: duas lojas, oficinas ou pontos comerciais próprios.' });
 
-    if (review.status === 'needs_detail' && detailOptions.length > 0) {
+    if (review.status === 'needs_detail' && detailOptions.length > 0 && !answers.selectedDetail) {
       list.push({
         key: 'activityDetail',
         kind: 'choice',
@@ -174,7 +159,7 @@ export function EligibilityAssessmentModal({
       });
     }
 
-    if (profession === 'Motoboy/Entregador' || profession === 'Motorista de aplicativo') {
+    if ((profession === 'Motoboy/Entregador' || profession === 'Motorista de aplicativo') && answers.specialRevenueRule === null) {
       list.push({
         key: 'specialRevenueRule',
         kind: 'yesno',
@@ -185,21 +170,8 @@ export function EligibilityAssessmentModal({
       });
     }
 
-    list.push({
-      key: 'hasOtherActivity',
-      kind: 'yesno',
-      title: 'Você também ganha dinheiro com outro trabalho por conta própria?',
-      help: 'Considere outras atividades além desta. Os valores já registrados no aplicativo não precisam ser informados novamente.',
-    });
-
-    if (answers.hasOtherActivity === true) {
-      list.push({
-        key: 'otherActivityRevenue',
-        kind: 'amount',
-        title: 'Quanto recebeu neste ano com os outros trabalhos?',
-        help: 'Informe somente o valor que ainda não está registrado no Fisco Atento.',
-      });
-    }
+    if (answers.hasOtherActivity === null) list.push({ key: 'hasOtherActivity', kind: 'yesno', title: 'Você também ganha dinheiro com outro trabalho por conta própria?', help: 'Essa resposta fica no seu perfil e não será perguntada novamente em cada atividade.' });
+    if (answers.hasOtherActivity === true && !answers.otherActivityRevenue.trim()) list.push({ key: 'otherActivityRevenue', kind: 'amount', title: 'Quanto recebeu neste ano com os outros trabalhos?', help: 'Informe somente o valor que ainda não está registrado no Fisco Atento.' });
 
     return list;
   }, [profession, review.status, detailOptions, answers.hasOtherActivity]);
@@ -207,26 +179,29 @@ export function EligibilityAssessmentModal({
   useEffect(() => {
     if (loadedForKey !== storageKey) return;
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ ...answers, version: 2, completed: showResult }));
-    } catch {
-      // Mantém o questionário funcional mesmo se o armazenamento estiver indisponível.
-    }
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({
+        optedMei: answers.optedMei, participatesInCompany: answers.participatesInCompany,
+        multipleEstablishments: answers.multipleEstablishments, hasOtherActivity: answers.hasOtherActivity,
+        otherActivityRevenue: answers.otherActivityRevenue, version: 1,
+        completed: answers.optedMei !== null && answers.participatesInCompany !== null
+          && answers.multipleEstablishments !== null && answers.hasOtherActivity !== null
+          && (answers.hasOtherActivity !== true || answers.otherActivityRevenue.trim() !== ''),
+      }));
+      localStorage.setItem(storageKey, JSON.stringify({ selectedDetail: answers.selectedDetail, specialRevenueRule: answers.specialRevenueRule, version: 3 }));
+    } catch { /* armazenamento pode estar indisponível */ }
   }, [answers, showResult, loadedForKey, storageKey]);
 
   useEffect(() => {
     if (isOpen) {
-      setStep(0);
-      setShowResult(false);
-      setAnswers(readAnswers(profession));
-      setLoadedForKey(storageKey);
-    } else {
-      setLoadedForKey(null);
-    }
+      setStep(0); setShowResult(false); setAnswers(readAnswers(profession)); setLoadedForKey(storageKey);
+    } else setLoadedForKey(null);
   }, [isOpen, profession, storageKey]);
+
+  useEffect(() => { if (isOpen && questions.length === 0) setShowResult(true); }, [isOpen, questions.length]);
 
   if (!isOpen) return null;
 
-  const currentQuestion = questions[Math.min(step, questions.length - 1)] ?? questions[0]!;
+  const currentQuestion = questions[0] ?? null;
   const hasBlocker = answers.participatesInCompany === true || answers.multipleEstablishments === true;
   const otherRevenue = answers.hasOtherActivity === true
     ? Number(answers.otherActivityRevenue.replace(',', '.'))
@@ -260,11 +235,8 @@ export function EligibilityAssessmentModal({
       return;
     }
     if (currentQuestion.key === 'otherActivityRevenue' && !revenueInputValid) return;
-    if (step >= questions.length - 1) {
-      setShowResult(true);
-    } else {
-      setStep((value) => value + 1);
-    }
+    if (questions.length <= 1) setShowResult(true);
+    else setStep(0);
   }
 
   function updateYesNo(key: 'optedMei' | 'participatesInCompany' | 'multipleEstablishments' | 'hasOtherActivity' | 'specialRevenueRule', value: boolean) {
@@ -272,9 +244,8 @@ export function EligibilityAssessmentModal({
   }
 
   function restart() {
-    setAnswers(emptyAnswers());
-    setStep(0);
-    setShowResult(false);
+    try { localStorage.removeItem(PROFILE_STORAGE_KEY); localStorage.removeItem(storageKey); } catch { /* ignore */ }
+    setAnswers(emptyAnswers()); setStep(0); setShowResult(false);
   }
 
   const resultTone = result.code === 'nano_eligible'
@@ -284,8 +255,8 @@ export function EligibilityAssessmentModal({
       : 'border-amber-200 bg-amber-50';
 
   const formatBRL = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const totalQuestions = questions.length;
-  const progress = showResult ? 100 : Math.round((step / totalQuestions) * 100);
+  const totalQuestions = Math.max(1, questions.length);
+  const progress = showResult ? 100 : 0;
 
   return (
     <div
@@ -317,7 +288,7 @@ export function EligibilityAssessmentModal({
           {!showResult && currentQuestion ? (
             <>
               <div className="mb-2 flex items-center justify-between text-[12px] text-[#6B7280]">
-                <span>Pergunta {step + 1} de {totalQuestions}</span>
+                <span>{totalQuestions} pergunta(s) restante(s)</span>
                 <span>{progress}%</span>
               </div>
               <div className="mb-4 h-2 overflow-hidden rounded-full bg-[#E5E7EB]">
@@ -393,14 +364,7 @@ export function EligibilityAssessmentModal({
         <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#F0F1F3] bg-white px-4 py-3">
           {!showResult ? (
             <>
-              <button
-                type="button"
-                disabled={step === 0}
-                onClick={() => setStep((value) => Math.max(0, value - 1))}
-                className="flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-[14px] font-semibold text-[#6B7280] disabled:opacity-30"
-              >
-                <ChevronLeft className="h-4 w-4" /> Voltar
-              </button>
+
               <button
                 type="button"
                 disabled={
@@ -418,7 +382,7 @@ export function EligibilityAssessmentModal({
             </>
           ) : (
             <>
-              <button type="button" onClick={restart} className="min-h-[44px] rounded-xl border border-[#D1D5DB] px-3 text-[13px] font-semibold text-[#374151]">Revisar respostas</button>
+              <button type="button" onClick={restart} className="min-h-[44px] rounded-xl border border-[#D1D5DB] px-3 text-[13px] font-semibold text-[#374151]">Atualizar meu perfil</button>
               <button type="button" onClick={onClose} className="min-h-[46px] rounded-xl bg-[#D4AF37] px-4 text-[14px] font-bold text-[#111827]">Voltar ao painel</button>
             </>
           )}
