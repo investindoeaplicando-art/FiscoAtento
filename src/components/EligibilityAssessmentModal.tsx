@@ -95,7 +95,7 @@ function readAnswers(profession: string, fiscalYear: number): Answers {
   const empty = emptyAnswers();
   const activityKey = `${STORAGE_PREFIX}${profession.trim().toLocaleLowerCase('pt-BR')}`;
   try {
-    const profile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || 'null') as Partial<Answers> | null;
+    const profile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || 'null') as (Partial<Answers> & { revenueYear?: number }) | null;
     const activity = JSON.parse(localStorage.getItem(activityKey) || 'null') as Partial<Answers> | null;
     const personal = profile ?? activity ?? {};
     return {
@@ -202,6 +202,7 @@ export function EligibilityAssessmentModal({
   if (!isOpen) return null;
 
   const currentQuestion = questions[0] ?? null;
+  const isShowingResult = showResult || currentQuestion === null;
   const hasBlocker = answers.participatesInCompany === true || answers.multipleEstablishments === true;
   const otherRevenue = answers.hasOtherActivity === true
     ? Number(answers.otherActivityRevenue.replace(',', '.'))
@@ -256,7 +257,7 @@ export function EligibilityAssessmentModal({
 
   const formatBRL = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const totalQuestions = Math.max(1, questions.length);
-  const progress = showResult ? 100 : 0;
+  const progress = isShowingResult ? 100 : 0;
 
   return (
     <div
@@ -285,7 +286,7 @@ export function EligibilityAssessmentModal({
             {annualLimit !== null && <p className="text-[13px] text-[#6B7280]">Limite de referência deste ano: {formatBRL(annualLimit)}</p>}
           </div>
 
-          {!showResult && currentQuestion ? (
+          {!isShowingResult && currentQuestion ? (
             <>
               <div className="mb-2 flex items-center justify-between text-[12px] text-[#6B7280]">
                 <span>{totalQuestions} pergunta(s) restante(s)</span>
@@ -362,9 +363,8 @@ export function EligibilityAssessmentModal({
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#F0F1F3] bg-white px-4 py-3">
-          {!showResult ? (
+          {!isShowingResult && currentQuestion ? (
             <>
-
               <button
                 type="button"
                 disabled={
