@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardScreen } from './components/DashboardScreen';
 import { EligibilityAssessmentModal } from './components/EligibilityAssessmentModal';
+import { ProfessionInfoModal } from './components/ProfessionInfoModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { EntryEditModal } from './components/EntryEditModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
@@ -29,7 +30,7 @@ function readStorageString(key: string, fallback: string): string {
 
 export default function App() {
   const [onboarded, setOnboarded] = useState<boolean>(
-    () => import.meta.env.DEV ? false : readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
+    () => readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
   );
 
   const [entries, setEntries] = useState<ServiceEntry[]>(() => {
@@ -38,7 +39,6 @@ export default function App() {
   });
 
   const [profession, setProfession] = useState<string>(() => {
-    if (import.meta.env.DEV) return '';
     const saved = readStorageString(STORAGE_KEYS.PROFESSION, '');
     // 'Artesão' era o valor padrão antigo, não uma escolha confirmada do usuário.
     return saved === 'Artesão' ? '' : saved;
@@ -47,6 +47,7 @@ export default function App() {
   const [isProfessionModalOpen, setIsProfessionModalOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isAssessmentOpen, setIsAssessmentOpen] = useState(false);
+  const [isProfessionInfoOpen, setIsProfessionInfoOpen] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<ServiceEntry | null>(null);
   const [entryToEdit, setEntryToEdit] = useState<ServiceEntry | null>(null);
 
@@ -146,9 +147,16 @@ export default function App() {
             annualLimit={annualLimit}
             onOpenHistory={() => setIsHistoryOpen(true)}
             onOpenAssessment={() => setIsAssessmentOpen(true)}
+            onOpenProfessionInfo={() => setIsProfessionInfoOpen(true)}
             onRegisterEntry={handleRegisterEntry}
           />
         )}
+
+        <ProfessionInfoModal
+          isOpen={isProfessionInfoOpen}
+          onClose={() => setIsProfessionInfoOpen(false)}
+          profession={profession}
+        />
 
         <EligibilityAssessmentModal
           isOpen={isAssessmentOpen}
@@ -170,7 +178,6 @@ export default function App() {
           isOpen={isHistoryOpen}
           entries={sortedEntries}
           profession={profession}
-          onOpenProfessions={() => setIsProfessionModalOpen(true)}
           onClose={() => setIsHistoryOpen(false)}
           onRequestDelete={(entry) => setEntryToDelete(entry)}
           onRequestEdit={(entry) => setEntryToEdit(entry)}
