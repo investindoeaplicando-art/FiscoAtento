@@ -45,8 +45,8 @@ export function getFiscalAlertStage(totalAnnual: number, annualLimit: number | n
 
   const percent = (totalAnnual / annualLimit) * 100;
   if (percent >= 100) return 'exceeded';
-  if (percent >= 85) return 'high';
-  if (percent >= 70) return 'critical';
+  if (percent >= 80) return 'high';
+  if (percent >= 75) return 'critical';
   if (percent >= 50) return 'warning';
   return 'none';
 }
