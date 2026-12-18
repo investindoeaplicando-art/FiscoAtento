@@ -97,7 +97,6 @@ export function DashboardScreen({
   const rawPercent = annualLimit && annualLimit > 0 ? (totalAnnual / annualLimit) * 100 : 0;
   const barPercent = Math.min(100, Math.max(0, rawPercent));
   const freeMargin = annualLimit == null ? 0 : Math.max(0, annualLimit - totalAnnual);
-  const exceededAmount = annualLimit == null ? 0 : Math.max(0, totalAnnual - annualLimit);
 
   const alertStage = getFiscalAlertStage(totalAnnual, annualLimit);
   const isExceeded = alertStage === 'exceeded';
