@@ -98,24 +98,27 @@ export function EligibilityAssessmentModal({
 }: EligibilityAssessmentModalProps) {
   const [answers, setAnswers] = useState<Answers>(() => readAnswers(profession));
   const [step, setStep] = useState(0);
+  const [loadedForKey, setLoadedForKey] = useState<string | null>(null);
+  const professionKey = `${STORAGE_KEY}:${profession.trim().toLocaleLowerCase('pt-BR')}`;
 
   useEffect(() => {
+    if (loadedForKey !== professionKey) return;
     try {
-      localStorage.setItem(
-        `${STORAGE_KEY}:${profession.trim().toLocaleLowerCase('pt-BR')}`,
-        JSON.stringify(answers),
-      );
+      localStorage.setItem(professionKey, JSON.stringify(answers));
     } catch {
       // O questionário continua utilizável mesmo se o armazenamento estiver indisponível.
     }
-  }, [answers, profession]);
+  }, [answers, loadedForKey, professionKey]);
 
   useEffect(() => {
     if (isOpen) {
       setStep(0);
       setAnswers(readAnswers(profession));
+      setLoadedForKey(professionKey);
+    } else {
+      setLoadedForKey(null);
     }
-  }, [isOpen, profession]);
+  }, [isOpen, profession, professionKey]);
 
   if (!isOpen) return null;
 
