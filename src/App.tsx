@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardScreen } from './components/DashboardScreen';
 import { EligibilityAssessmentModal } from './components/EligibilityAssessmentModal';
-import { ProfessionInfoModal } from './components/ProfessionInfoModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { EntryEditModal } from './components/EntryEditModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
@@ -29,8 +28,10 @@ function readStorageString(key: string, fallback: string): string {
 }
 
 export default function App() {
+  // No preview de desenvolvimento, a tela inicial reaparece a cada recarga
+  // para facilitar a validação do onboarding. Em produção, respeita a escolha salva.
   const [onboarded, setOnboarded] = useState<boolean>(
-    () => readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
+    () => import.meta.env.DEV ? false : readStorageString(STORAGE_KEYS.ONBOARDED, 'false') === 'true'
   );
 
   const [entries, setEntries] = useState<ServiceEntry[]>(() => {
@@ -47,7 +48,6 @@ export default function App() {
   const [isProfessionModalOpen, setIsProfessionModalOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isAssessmentOpen, setIsAssessmentOpen] = useState(false);
-  const [isProfessionInfoOpen, setIsProfessionInfoOpen] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<ServiceEntry | null>(null);
   const [entryToEdit, setEntryToEdit] = useState<ServiceEntry | null>(null);
 
@@ -147,20 +147,9 @@ export default function App() {
             annualLimit={annualLimit}
             onOpenHistory={() => setIsHistoryOpen(true)}
             onOpenAssessment={() => setIsAssessmentOpen(true)}
-            onOpenProfessionInfo={() => setIsProfessionInfoOpen(true)}
             onRegisterEntry={handleRegisterEntry}
           />
         )}
-
-        <ProfessionInfoModal
-          isOpen={isProfessionInfoOpen}
-          onClose={() => setIsProfessionInfoOpen(false)}
-          profession={profession}
-          onChangeProfession={() => {
-            setIsProfessionInfoOpen(false);
-            setIsProfessionModalOpen(true);
-          }}
-        />
 
         <EligibilityAssessmentModal
           isOpen={isAssessmentOpen}
