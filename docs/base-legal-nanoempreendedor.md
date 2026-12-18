@@ -34,7 +34,7 @@ O questionário em `src/components/EligibilityAssessmentModal.tsx` foi substitu�
 
 As respostas ficam salvas localmente na versão 2 do questionário. O cálculo soma a receita da atividade selecionada, as demais atividades já lançadas e, se informada, a receita externa ainda não lançada. Para motorista de aplicativo e motoboy/entregador, o fluxo pergunta se o serviço efetivamente é transporte privado individual de passageiros ou entrega de bens; somente nesse caso aplica 25% à receita daquela atividade. As demais receitas permanecem consideradas integralmente, conforme o art. 26, § 10, da LC 214/2025, com redação da LC 227/2026.
 
-**Distinção obrigatória de resultados:** a análise separa elegibilidade como nano, situação de MEI e obrigação de inscrição PFAE/CNPJ técnico. O Guia CNPJ para Pessoas Físicas, versão 1.2, explica que a pessoa que não for nano nem MEI pode atuar como pessoa física; quando enquadrada como contribuinte do IBS/CBS, deverá inscrever-se no CNPJ como PFAE e recolher pelo regime regular. A inscrição PFAE é cadastral e não transforma a pessoa física em pessoa jurídica. O motor só apresenta resultado conclusivo quando a atividade está validada no catálogo e todas as informações necessárias estão disponíveis.
+**Distinção obrigatória de resultados:** a análise separa a situação de MEI, as condições verificadas para nanoempreendedor e os casos que precisam de orientação adicional. Não ser nano, inclusive por ultrapassar a referência de receita ou por incorrer em impedimento, não significa automaticamente que a pessoa precise abrir empresa ou inscrever-se como PFAE. A eventual obrigação de inscrição depende da condição de contribuinte do IBS/CBS e das regras aplicáveis ao caso. O motor não deve concluir que há obrigação de PFAE sem dados suficientes para verificar essa condição. A inscrição PFAE é cadastral e não transforma a pessoa física em pessoa jurídica.
 
 O guia institucional informa que o nanoempreendedor está dispensado da inscrição no CNPJ e da emissão dos documentos fiscais eletrônicos relacionados ao IBS/CBS até 31/12/2028, salvo se optar pelo regime regular do IBS/CBS. Essa dispensa não deve ser confundida com dispensa de outras obrigações eventualmente aplicáveis, como regras municipais, estaduais, previdenciárias ou de imposto de renda.
 
@@ -63,7 +63,7 @@ O protótipo não aplica proporcionalidade de limite automaticamente. A regra es
 ## Orientação do aplicativo
 
 - Os percentuais de 50%, 75% e 80% são alertas preventivos de produto, não limites ou faixas definidos em lei. A referência atingida (100%) é tratada separadamente; a regra legal exige receita inferior à metade do limite MEI.
-- Atingir ou ultrapassar a referência financeira não significa, isoladamente, obrigação automática de abrir CNPJ ou constituir empresa.
+- Atingir ou ultrapassar a referência financeira não significa, isoladamente, obrigação automática de abrir CNPJ ou constituir empresa. O aplicativo deve informar que a condição de nano não foi atendida pelo critério de receita e orientar a conferência da situação, sem afirmar que PFAE é obrigatório.
 - A ocupação, os impedimentos e as demais condições precisam ser verificados.
 - O CNPJ para Pessoa Física com Atividade Econômica (PFAE), também chamado CNPJ técnico, é cadastral e não transforma a pessoa física em pessoa jurídica.
 - O nanoempreendedor está dispensado da inscrição no CNPJ até 31/12/2028, conforme o guia institucional consultado, ressalvadas alterações normativas e hipóteses específicas.
