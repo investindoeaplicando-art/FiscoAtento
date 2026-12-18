@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Menu, Minus, Plus } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Info, Menu, Minus, Plus } from 'lucide-react';
 import { formatBRL, formatPercentPT, parseCurrencyInput } from '../utils/format';
 import { getFiscalAlertStage } from '../utils/fiscal';
 import { KeyedVideo, KeyedVideoHandle } from './KeyedVideo';
@@ -12,6 +12,7 @@ interface DashboardScreenProps {
   annualLimit: number | null;
   onOpenHistory: () => void;
   onOpenAssessment: () => void;
+  onOpenProfessionInfo: () => void;
   onRegisterEntry: (amount: number, description: string) => boolean;
 }
 
@@ -24,6 +25,7 @@ export function DashboardScreen({
   annualLimit,
   onOpenHistory,
   onOpenAssessment,
+  onOpenProfessionInfo,
   onRegisterEntry,
 }: DashboardScreenProps) {
   const [amount, setAmount] = useState<number>(0);
@@ -170,6 +172,18 @@ export function DashboardScreen({
       <header className="h-14 px-4 bg-white border-b border-[#E2E5EA] flex items-center justify-between shrink-0">
         <Logo variant="compact" />
 
+        <div className="flex items-center gap-1 min-w-0">
+          <button
+            type="button"
+            onClick={onOpenProfessionInfo}
+            disabled={!profession}
+            aria-label={profession ? `Ver informações sobre ${profession}` : 'Atividade não selecionada'}
+            className="min-h-[40px] max-w-[145px] px-2 flex items-center gap-1 rounded-lg text-[#6B4D00] hover:bg-amber-50 disabled:opacity-50 disabled:cursor-default"
+          >
+            <span className="truncate text-[14px] font-semibold">{profession || 'Atividade'}</span>
+            <Info className="w-4 h-4 shrink-0" />
+          </button>
+
         <button
           type="button"
           onClick={onOpenHistory}
@@ -177,6 +191,7 @@ export function DashboardScreen({
         >
           <Menu className="w-6 h-6" />
         </button>
+        </div>
       </header>
 
       {/* Corpo rigorosamente centralizado */}
