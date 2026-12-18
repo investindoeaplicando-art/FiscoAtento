@@ -1,4 +1,4 @@
-import { ChevronRight, Pencil, X } from 'lucide-react';
+import { Pencil, X } from 'lucide-react';
 import { Fragment } from 'react';
 import { getEntryFiscalYear } from '../utils/fiscal';
 import { ServiceEntry } from '../types';
@@ -7,8 +7,6 @@ import { formatBRL, formatEntryDate } from '../utils/format';
 interface HistoryDrawerProps {
   isOpen: boolean;
   entries: ServiceEntry[];
-  profession: string;
-  onOpenProfessions: () => void;
   onClose: () => void;
   onRequestDelete: (entry: ServiceEntry) => void;
   onRequestEdit: (entry: ServiceEntry) => void;
@@ -17,8 +15,6 @@ interface HistoryDrawerProps {
 export function HistoryDrawer({
   isOpen,
   entries,
-  profession,
-  onOpenProfessions,
   onClose,
   onRequestDelete,
   onRequestEdit,
@@ -60,38 +56,7 @@ export function HistoryDrawer({
 
       {/* Conteúdo rolável */}
       <div className="flex-1 overflow-y-auto mobile-scroll px-4 py-4 space-y-5">
-        {/* 2. Card de Atividade Profissional */}
-        <section
-          aria-label="Atividade profissional"
-          className="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-[0_2px_10px_-4px_rgba(17,24,39,0.04)]"
-        >
-          <button
-            type="button"
-            onClick={onOpenProfessions}
-            className="w-full flex items-center justify-between gap-3 text-left group cursor-pointer"
-          >
-            <div className="min-w-0">
-              <span className="block text-[18px] font-medium text-[#6B7280]">
-                Atividade profissional
-              </span>
-              <span className="block font-display font-bold text-[16px] text-[#111827] truncate mt-0.5">
-                {profession || 'Selecionar atividade'}
-              </span>
-            </div>
-
-            <span className="flex items-center gap-1 text-[16px] font-semibold text-[#B8860B] group-hover:text-[#9A6F08] shrink-0">
-              <span>Alterar</span>
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </button>
-
-          <div className="mt-2.5 pt-2.5 border-t border-[#F3F4F6]">
-            <p className="text-[18px] leading-relaxed text-[#4B5563]">Sua atividade está registrada. O Fisco Atento pode ajudar a conferir sua situação com algumas perguntas simples.</p>
-          </div>
-          <p className="text-[17px] leading-relaxed text-[#6B7280] mt-2">Seus registros ficam salvos neste aparelho. Evite limpar os dados do navegador para não perder seu histórico.</p>
-        </section>
-
-        {/* 3. Lista de Histórico de Serviços Prestados */}
+                {/* Lista de histórico de serviços prestados */}
         <section aria-label="Histórico de serviços prestados">
           <div className="flex items-center justify-between px-1 mb-2.5">
             <h3 className="font-display font-bold text-[17px] text-[#111827]">
