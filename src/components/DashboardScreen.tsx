@@ -338,7 +338,7 @@ export function DashboardScreen({
             >
               Valor recebido
             </label>
-            <div className="mb-1 flex items-center justify-center gap-1.5">
+            <div className="relative mb-1 flex items-center justify-center gap-1.5">
               <span className="text-[13px] leading-snug text-[#6B7280]">Quanto você recebeu pelo seu trabalho?</span>
               <button
                 type="button"
@@ -350,7 +350,7 @@ export function DashboardScreen({
                 <Info className="h-[17px] w-[17px]" />
               </button>
               {activeInfo === 'amount' && (
-                <div className="absolute left-3 right-3 z-[60] mt-[112px] rounded-2xl border border-[#D1D5DB] bg-white p-3 text-left shadow-[0_12px_36px_rgba(0,0,0,0.24)]">
+                <div className="absolute top-full left-0 right-0 z-[60] mt-2 rounded-2xl border border-[#D1D5DB] bg-white p-3 text-left shadow-[0_12px_36px_rgba(0,0,0,0.24)]">
                   <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-l border-t border-[#D1D5DB] bg-white" />
                   <div className="relative flex items-start gap-2">
                     <p className="flex-1 text-[14px] leading-snug text-[#374151]">Registre apenas o dinheiro recebido pelo seu trabalho por conta própria. Não inclua salário, aposentadoria ou outras rendas pessoais.</p>
