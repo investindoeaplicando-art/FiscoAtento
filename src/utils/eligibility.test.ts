@@ -24,14 +24,16 @@ test('não pede nova inscrição técnica quando a pessoa já está no MEI para 
   assert.equal(result.code, 'mei_already');
 });
 
-test('indica PFAE quando a pessoa participa de outra empresa', () => {
+test('não presume obrigação de CNPJ quando a pessoa participa de outra empresa', () => {
   const result = assessNanoEligibility({ ...base, participatesInCompany: true });
-  assert.equal(result.code, 'pfae_required');
+  assert.equal(result.code, 'not_nano_review_required');
+  assert.match(result.message, /não significa, por si só/);
 });
 
-test('indica PFAE quando existe mais de um estabelecimento', () => {
+test('não presume obrigação de CNPJ quando existe mais de um estabelecimento', () => {
   const result = assessNanoEligibility({ ...base, multipleEstablishments: true });
-  assert.equal(result.code, 'pfae_required');
+  assert.equal(result.code, 'not_nano_review_required');
+  assert.match(result.message, /não significa, por si só/);
 });
 
 test('considera a receita adicional de outras atividades não registradas', () => {
@@ -42,12 +44,12 @@ test('considera a receita adicional de outras atividades não registradas', () =
     otherActivityRevenue: 16000,
   });
   assert.equal(result.assessedRevenue, 56000);
-  assert.equal(result.code, 'pfae_required');
+  assert.equal(result.code, 'not_nano_review_required');
 });
 
 test('a receita igual à metade do limite não atende ao requisito de nano', () => {
   const result = assessNanoEligibility({ ...base, annualRevenue: 55000 });
-  assert.equal(result.code, 'pfae_required');
+  assert.equal(result.code, 'not_nano_review_required');
 });
 
 test('não presume enquadramento quando a ocupação não foi validada', () => {
